@@ -7,8 +7,11 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { Scene } from './World'
 import { STOPS } from '../../lib/stops'
+import { openCase } from '../../lib/caseStudies'
 
-const DWELL = 0.18 // share of each leg the camera stays parked at either end
+const DWELL = 0.18 // default share of each leg the camera stays parked at either end
+
+const ECHO = STOPS.findIndex((s) => s.id === 'echosafe')
 
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 
@@ -22,7 +25,7 @@ function poses(narrow) {
   })
 }
 
-function CameraRig({ drive, narrow }) {
+function CameraRig({ drive, narrow, fx }) {
   const { camera, invalidate, size } = useThree()
   const P = useMemo(() => poses(narrow), [narrow])
   const st = useRef({ c: drive.current.target, px: 0, py: 0 })
@@ -51,10 +54,14 @@ function CameraRig({ drive, narrow }) {
     const last = P.length - 1
     const c = Math.min(Math.max(s.c, 0), last)
     const i = Math.min(Math.floor(c), last - 1)
-    const raw = Math.min(Math.max((c - i - DWELL) / (1 - 2 * DWELL), 0), 1)
-    const e = easeInOut(raw)
     const A = P[i]
     const B = P[i + 1]
+    const d0 = A.dwell ?? DWELL
+    const d1 = B.dwell ?? DWELL
+    const raw = Math.min(Math.max((c - i - d0) / (1 - d0 - d1), 0), 1)
+    const e = easeInOut(raw)
+    // EchoSafe opens up as the camera arrives
+    fx.explode = Math.min(Math.max(1.6 - Math.abs(c - ECHO) * 2.2, 0), 1)
     v.a.fromArray(A.pos).lerp(v.b.fromArray(B.pos), e)
     v.a.y += Math.sin(Math.PI * e) * (A.lift || 0)
     v.t.fromArray(A.target).lerp(v.u.fromArray(B.target), e)
@@ -83,6 +90,7 @@ function CameraRig({ drive, narrow }) {
 }
 
 export default function StageCanvas({ drive, narrow, labels }) {
+  const fx = useMemo(() => ({ explode: 0 }), [])
   return (
     <Canvas
       className="!absolute inset-0"
@@ -96,8 +104,8 @@ export default function StageCanvas({ drive, narrow, labels }) {
       gl={{ antialias: true, powerPreference: 'high-performance' }}
       aria-hidden="true"
     >
-      <Scene labels={labels} />
-      <CameraRig drive={drive} narrow={narrow} />
+      <Scene labels={labels} fx={fx} onSelect={openCase} partLabels />
+      <CameraRig drive={drive} narrow={narrow} fx={fx} />
     </Canvas>
   )
 }

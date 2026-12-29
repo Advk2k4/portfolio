@@ -9,6 +9,7 @@ import ExperienceSection from '../components/ExperienceSection'
 import SkillsSection from '../components/SkillsSection'
 import ContactSection from '../components/ContactSection'
 import Cursor from '../components/Cursor'
+import CaseStudy from '../components/CaseStudy'
 
 const TITLE = 'Aadvik Mishra · Embedded and Computer Engineer'
 const DESCRIPTION =
@@ -140,6 +141,7 @@ export default function Home() {
         <PersonalSection />
         <ContactSection />
       </main>
+      <CaseStudy />
       <footer className="on-dark bg-ink py-8 text-paper">
         <div className="wrap flex flex-wrap items-center justify-between gap-4 font-mono text-xs text-paper/60">
           <p>© 2026 Aadvik Mishra · aadvik.vercel.app</p>

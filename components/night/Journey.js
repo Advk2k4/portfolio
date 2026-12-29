@@ -7,10 +7,13 @@ import dynamic from 'next/dynamic'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { STOPS } from '../../lib/stops'
 import usePlainView from '../../lib/usePlainView'
+import { PIT_IDS, openCase } from '../../lib/caseStudies'
+import { projects } from '../../lib/projects'
 
 const StageCanvas = dynamic(() => import('./StageCanvas'), { ssr: false })
 
 const N = STOPS.length
+const ECHO = STOPS.findIndex((s) => s.id === 'echosafe')
 const LEG_SVH = 70 // scroll length of each leg between stops
 const TOP = 80 // where the stage sticks (just under the nav)
 
@@ -82,6 +85,22 @@ function StopCard({ s, i, active }) {
         </p>
         <h2 className="mt-1.5 font-display text-[24px] leading-[1.05] sm:mt-2 sm:text-[32px]">{s.title}</h2>
         <p className="mt-1.5 text-[14px] leading-snug text-ink/75 sm:mt-2 sm:text-[15px] sm:leading-relaxed">{s.body}</p>
+        {s.id === 'pits' && (
+          <ul className="mt-2 flex flex-wrap gap-1.5">
+            {PIT_IDS.map((id) => (
+              <li key={id}>
+                <button
+                  type="button"
+                  tabIndex={on ? 0 : -1}
+                  onClick={(e) => openCase(id, e.clientX || null, e.clientY || null)}
+                  className="inline-flex min-h-[36px] items-center rounded-full border border-ink/15 px-3 text-[13px] font-semibold hover:border-volt hover:text-volt-ink"
+                >
+                  {projects.find((p) => p.id === id).title}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
         <a href={s.href} tabIndex={on ? 0 : -1} className="mt-1 inline-flex min-h-[44px] items-center gap-2 font-semibold text-volt-ink sm:mt-3">
           {s.cta} <span aria-hidden="true">→</span>
         </a>
@@ -106,7 +125,10 @@ export default function Journey() {
   // what the camera (or, without a canvas, the scroll) is showing right now
   const onPose = useCallback((c) => {
     if (fill.current) fill.current.style.transform = `scaleX(${c / (N - 1)})`
-    if (stage.current) stage.current.dataset.over = c < 0.35 ? '1' : '0'
+    if (stage.current) {
+      stage.current.dataset.over = c < 0.35 ? '1' : '0'
+      stage.current.dataset.echo = Math.abs(c - ECHO) < 0.3 ? '1' : '0'
+    }
     const a = Math.round(c)
     if (a !== activeRef.current) {
       activeRef.current = a

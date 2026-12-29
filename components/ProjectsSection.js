@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import { CATEGORIES, CATEGORY_STYLE, projects } from '../lib/projects'
 import { VISUALS } from './ProjectVisuals'
+import { CASE_ORDER, hasCase, openCase } from '../lib/caseStudies'
 
 function ProjectCard({ project, big }) {
   const cat = CATEGORY_STYLE[project.category]
@@ -13,7 +14,7 @@ function ProjectCard({ project, big }) {
         big ? 'lg:col-span-3' : 'lg:col-span-2'
       }`}
     >
-      <div className={`relative overflow-hidden border-b-2 border-ink ${big ? 'aspect-[16/9]' : 'aspect-[16/10]'} ${project.contain ? 'bg-cream' : 'bg-ink'}`}>
+      <div className={`relative overflow-hidden border-b border-ink/10 ${big ? 'aspect-[16/9]' : 'aspect-[16/10]'} ${project.contain ? 'bg-cream' : 'bg-ink'}`}>
         {Visual ? (
           <Visual />
         ) : (
@@ -37,7 +38,7 @@ function ProjectCard({ project, big }) {
 
       <div className="flex flex-1 flex-col p-6">
         <p className="font-mono text-xs text-muted">{project.meta}</p>
-        <h3 className={`mt-2 font-display font-bold leading-tight ${big ? 'text-3xl' : 'text-2xl'}`}>{project.title}</h3>
+        <h3 className={`mt-2 font-display leading-tight ${big ? 'text-[34px]' : 'text-[28px]'}`}>{project.title}</h3>
         <p className="mt-3 text-[15px] leading-relaxed text-ink/80">{project.blurb}</p>
         <ul className="mt-5 flex flex-wrap gap-1.5" aria-label="Built with">
           {project.tags.map((t) => (
@@ -46,8 +47,17 @@ function ProjectCard({ project, big }) {
             </li>
           ))}
         </ul>
-        {project.links.length > 0 && (
-          <div className="mt-auto flex flex-wrap gap-x-5 pt-5">
+        {(project.links.length > 0 || hasCase(project.id)) && (
+          <div className="mt-auto flex flex-wrap items-center gap-x-5 pt-5">
+            {hasCase(project.id) && (
+              <button
+                type="button"
+                onClick={(e) => openCase(project.id, e.clientX || null, e.clientY || null)}
+                className="btn btn-solid min-h-[44px] px-5 text-sm"
+              >
+                Read the case study <span aria-hidden="true">→</span>
+              </button>
+            )}
             {project.links.map((l) => (
               <a
                 key={l.href}
@@ -78,19 +88,25 @@ export default function ProjectsSection() {
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
 
-  const shown = projects.filter((p) => filter === 'all' || p.category === filter)
+  // case studies first (hardware, VLSI, ML), in case-study order, then everything else
+  const rank = (p) => (hasCase(p.id) ? CASE_ORDER.indexOf(p.id) : 100)
+  const shown = projects
+    .filter((p) => filter === 'all' || p.category === filter)
+    .sort((a, b) => rank(a) - rank(b))
 
   return (
     <section id="projects" className="bg-paper py-24 sm:py-32">
       <div className="wrap">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
-            <p className="kicker text-muted">Projects</p>
-            <h2 className="mt-3 font-display text-[clamp(2.5rem,6vw,4.75rem)] font-extrabold leading-[0.95] tracking-[-0.03em]">
-              More things I’ve built
+            <p className="kicker text-muted">
+              <span className="text-volt-ink">02</span> Selected work
+            </p>
+            <h2 className="mt-3 font-display text-[clamp(2.75rem,6vw,5rem)] leading-[0.95] tracking-[-0.02em]">
+              Boards, chips and models
             </h2>
             <p className="mt-4 max-w-xl text-lg text-ink/75">
-              Boards, chips, models and apps, from hackathon weekends to semester-long builds.
+              Case studies for the hardware, VLSI and ML work first, then the apps, from hackathon weekends to semester-long builds.
             </p>
           </div>
           <a href="https://github.com/Advk2k4" target="_blank" rel="noopener noreferrer" className="btn btn-outline">

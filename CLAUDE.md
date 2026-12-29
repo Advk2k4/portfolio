@@ -29,7 +29,9 @@ Runtime dependencies: `next`, `react`, `react-dom`, `@vercel/speed-insights`, `t
 - Plain view (`lib/usePlainView.js`): removes the 3D stage; remembered in localStorage and applied as `html.plain` before first paint by `pages/_document.js`.
 - `night/Journey.js`: the hero (name `h1`, one line, View projects + Resume) and the sticky rounded stage. GSAP ScrollTrigger maps scroll to a stop index; HTML stop cards and a road-line progress bar (buttons) follow it even without WebGL. Stops live in `lib/stops.js` (copy + camera poses).
 - `night/StageCanvas.js` (dynamic, never SSR): R3F canvas, on-demand frames, camera rig with heavy easing, dwell at each stop, lift between stops, view offset so the subject clears the card, subtle mouse parallax. Reduced motion snaps to stops.
-- `night/World.js` (`Scene`, place labels), `night/places.js` (Workshop, EchoSafeStand, Tunnel, Floodlight, Garage, Cafe, PitStops, scenery), `night/kit.js` (shared materials, glow sprites, canvas textures, `makeBike()` stylised retro bike with no badges).
+- `night/World.js` (`Scene`, place labels), `night/places.js` (Workshop, EchoSafeExploded, Tunnel, Floodlight, Garage, Cafe, PitStops, scenery), `night/kit.js` (shared materials, glow sprites, canvas textures, `makeBike()` stylised retro bike with no badges).
+- `CaseStudy` (content in `lib/caseStudies.js`): case-study dialog for the hardware, VLSI and ML projects (problem, my part, decisions, result). Opens with a circle wipe from the click via `openCase(id, x, y)` (project cards, the pits stop card, the 3D pit-stop signs), has its own URL `#case-<id>`, traps focus, Esc closes and focus returns. `[CONFIRM: ...]` text renders as a dashed gold tag. Web apps keep short cards.
+- `EchoSafeExploded` (in `places.js`): frame, 4 mics, PCB, battery, 4 haptic motors with Signal Blue leader labels; opens as the camera arrives at the EchoSafe stop (`fx.explode` set by the camera rig). Frame shape is a placeholder until Aadvik confirms it.
 - `PersonalSection` (data in `lib/personal.js`): personal pit lane; the poetry couplet is a marked placeholder until Aadvik picks one.
 - `EchoSafeSection` + `EchoSafeDemo`: the featured capstone. The demo is an interactive illustration (pick a sound, click around the head, mics light up in arrival order, nearest motor buzzes; optional Web Audio synth).
 - `ProjectsSection` + `ProjectVisuals`: filterable card grid. `ProjectVisuals` draws a visual for every card (`route`, `spectrum`, `mesh`, `layout`, `thermo`, `eeg`, `digit`, `bias`, `walk`, `hand`, `ecg`, `mood`, `pins`, `queue`, `code`, `food`). Keep them deterministic (no `Math.random`).
@@ -42,6 +44,7 @@ Runtime dependencies: `next`, `react`, `react-dom`, `@vercel/speed-insights`, `t
 
 ## Content Updates
 
+- **Case studies**: `CASE_STUDIES` / `CASE_ORDER` / `PIT_IDS` in `lib/caseStudies.js`.
 - **Projects**: edit the `projects` array in `lib/projects.js`. Fields: `id`, `title`, `meta`, `category` (`hardware`|`vlsi`|`ml`|`software`), `visual` (a key of `VISUALS` in `components/ProjectVisuals.js`), `blurb`, `tags`, `links`, optional `award`, `contain`.
 - **Skills**: edit `skillGroups` in `lib/skills.js`. `used` lists project ids or `role:*` keys as evidence.
 - **EchoSafe**: `FACTS`, `PIPELINE`, `TIMELINE` at the top of `components/EchoSafeSection.js`.

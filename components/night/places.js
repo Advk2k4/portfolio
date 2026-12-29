@@ -1,7 +1,10 @@
 // The places along the Night Ride Lab road. Each is a small hand-placed group of primitives.
 // Positions are in world units (about 1 unit = 1 metre at the miniature's scale).
 
-import { useLayoutEffect, useMemo, useRef } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useFrame } from '@react-three/fiber'
+import { Html } from '@react-three/drei'
+import { PIT_IDS } from '../../lib/caseStudies'
 import * as THREE from 'three'
 import { mats, glowTexture, canvasTexture, makeBike } from './kit'
 import { HEX } from './palette'
@@ -335,10 +338,46 @@ export function Cafe({ position = [0, 0, 0], rotation = [0, 0, 0] }) {
 }
 
 // ---------------------------------------------------------------- 6. project pit stops
-const PIT_IDS = ['microvibe', 'tinytemp', 'digit', 'noc', 'foolingai']
+// one small prop per project, next to its sign
+function PitProp({ id, M }) {
+  if (id === 'microvibe')
+    return (
+      <group position={[0.95, 0, 0.3]}>
+        <Box p={[0, 0.05, 0]} s={[0.46, 0.06, 0.34]} m={M.pcb} />
+        <Cyl p={[0, 0.24, 0]} args={[0.13, 0.13, 0.3, 16]} m={M.metal} r={[0, 0, Math.PI / 2]} />
+      </group>
+    )
+  if (id === 'tinytemp')
+    return (
+      <group position={[0.95, 0, 0.3]} rotation={[0, -0.3, 0]}>
+        <Box p={[0, 0.05, 0]} s={[0.4, 0.05, 0.3]} m={M.pcb} />
+        <Box p={[0.05, 0.1, 0]} s={[0.2, 0.04, 0.14]} m={M.black} />
+      </group>
+    )
+  if (id === 'noc')
+    return (
+      <group position={[0.95, 0, 0.3]}>
+        <Box p={[0, 0.06, 0]} s={[0.42, 0.08, 0.42]} m={M.black} />
+        {[-1, 0, 1].flatMap((ix) => [-1, 0, 1].map((iz) => <Box key={`${ix}${iz}`} p={[ix * 0.12, 0.11, iz * 0.12]} s={[0.06, 0.02, 0.06]} m={M.gold} />))}
+      </group>
+    )
+  if (id === 'foolingai')
+    return (
+      <mesh position={[0.95, 0.2, 0.3]} rotation={[0.3, 0, 0]} castShadow material={M.black}>
+        <torusGeometry args={[0.18, 0.035, 8, 24]} />
+      </mesh>
+    )
+  return (
+    <group position={[0.95, 0, 0.3]}>
+      <Box p={[0, 0.05, 0]} s={[0.5, 0.05, 0.36]} m={M.pcb} />
+      <Box p={[0, 0.1, 0]} s={[0.16, 0.05, 0.16]} m={M.black} />
+    </group>
+  )
+}
 
-export function PitStops({ position = [0, 0, 0], spacing = 3.4 }) {
+export function PitStops({ position = [0, 0, 0], spacing = 3.4, onSelect }) {
   const M = mats()
+  const [hover, setHover] = useState(-1)
   const items = PIT_IDS.map((id) => projects.find((p) => p.id === id)).filter(Boolean)
   const signs = useMemo(
     () =>
@@ -365,6 +404,9 @@ export function PitStops({ position = [0, 0, 0], spacing = 3.4 }) {
             line += wd + ' '
           }
           g.fillText(line, 18, y)
+          g.fillStyle = '#1D5EFF'
+          g.font = '600 18px ui-monospace, monospace'
+          g.fillText('OPEN CASE →', 18, h - 18)
         })
       ),
     [] // eslint-disable-line react-hooks/exhaustive-deps
@@ -373,23 +415,142 @@ export function PitStops({ position = [0, 0, 0], spacing = 3.4 }) {
     <group position={position}>
       {items.map((p, i) => {
         const x = (i - (items.length - 1) / 2) * spacing
+        const on = hover === i
         return (
           <group key={p.id} position={[x, 0, 0]}>
             <Cyl p={[0, 0.7, 0]} args={[0.05, 0.05, 1.4, 8]} m={M.metal} />
-            <mesh position={[0, 1.55, 0.03]} castShadow>
+            <mesh
+              position={[0, 1.55, 0.03]}
+              scale={on ? 1.06 : 1}
+              castShadow
+              onClick={
+                onSelect
+                  ? (e) => {
+                      e.stopPropagation()
+                      onSelect(p.id, e.nativeEvent.clientX, e.nativeEvent.clientY)
+                    }
+                  : undefined
+              }
+              onPointerOver={onSelect ? (e) => (e.stopPropagation(), setHover(i), (document.body.style.cursor = 'pointer')) : undefined}
+              onPointerOut={onSelect ? () => (setHover(-1), (document.body.style.cursor = '')) : undefined}
+            >
               <boxGeometry args={[1.5, 0.85, 0.05]} />
-              <meshStandardMaterial attach="material-4" map={signs[i]} roughness={0.7} />
+              <meshStandardMaterial attach="material-4" map={signs[i]} roughness={0.7} emissive="#ffffff" emissiveMap={signs[i]} emissiveIntensity={on ? 0.35 : 0.08} />
               <meshStandardMaterial attach="material-0" color={HEX.madrid} />
               <meshStandardMaterial attach="material-1" color={HEX.madrid} />
               <meshStandardMaterial attach="material-2" color={HEX.madrid} />
               <meshStandardMaterial attach="material-3" color={HEX.madrid} />
               <meshStandardMaterial attach="material-5" color={HEX.madrid} />
             </mesh>
-            <Box p={[0.95, 0.2, 0.3]} s={[0.4, 0.4, 0.4]} m={i % 2 ? M.pcb : M.plasticLight} />
-            <Glow p={[0, 2.3, 0.3]} color="#FFD9A0" size={0.6} opacity={0.6} />
+            <PitProp id={p.id} M={M} />
+            <Glow p={[0, 2.3, 0.3]} color={on ? '#9DB8FF' : '#FFD9A0'} size={on ? 0.9 : 0.6} opacity={0.6} />
           </group>
         )
       })}
+    </group>
+  )
+}
+
+// ---------------------------------------------------------------- 2. EchoSafe, exploded
+// Parts as the brief lists them: frame, 4 mics, PCB, battery, 4 haptic motors. Proportions are
+// schematic: the worn shape is not confirmed yet, so the frame is a neutral ring labelled "shape TBC".
+// fx.explode (0..1) comes from the camera: the assembly opens as the camera arrives.
+const EXPLODE_PARTS = [
+  { key: 'frame', label: 'FRAME', meta: 'SHAPE TBC', at: [0, 0.15, 0], out: [0, 1.15, 0], side: 'left' },
+  { key: 'mics', label: 'MIC × 4', meta: 'ICS-43434 · I2S', at: [0, 0.1, 0], out: [0, 0.62, 0], radial: 0.62, side: 'right' },
+  { key: 'pcb', label: 'PCB · ESP32-S3', meta: 'KICAD · 5 CUSTOM BOARDS', at: [0, 0, 0], out: [0, 0.12, 0], side: 'left' },
+  { key: 'battery', label: 'BATTERY', meta: '[CONFIRM: BATTERY]', at: [0, -0.08, 0], out: [0, -0.32, 0], side: 'right' },
+  { key: 'motors', label: 'HAPTIC × 4', meta: 'DRV2605L · I2C', at: [0, -0.04, 0], out: [0, -0.62, 0], radial: 0.7, side: 'left' },
+]
+
+function PartLabel({ label, meta, side }) {
+  const left = side === 'left'
+  return (
+    <Html position={[left ? -0.42 : 0.42, 0, 0]} zIndexRange={[12, 0]} wrapperClass="w-part" style={{ pointerEvents: 'none' }}>
+      <div className="relative">
+        <span className="absolute left-0 top-0 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-volt" />
+        <span className={`absolute top-0 h-px w-10 bg-volt/80 ${left ? 'right-0' : 'left-0'}`} />
+        <div className={`absolute top-[-8px] whitespace-nowrap font-mono text-[10px] uppercase leading-[1.35] tracking-[0.14em] text-flood ${left ? 'right-[46px] text-right' : 'left-[46px]'}`}>
+          {label}
+          <br />
+          <span className="w-meta text-flood/60">{meta}</span>
+        </div>
+      </div>
+    </Html>
+  )
+}
+
+export function EchoSafeExploded({ position = [0, 0, 0], fx, labels = true }) {
+  const M = mats()
+  const parts = useRef({})
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+  useFrame(() => {
+    const k = ease(fx ? fx.explode : 1)
+    EXPLODE_PARTS.forEach((p) => {
+      const g = parts.current[p.key]
+      if (!g) return
+      g.position.set(0, p.at[1] + (p.out[1] - p.at[1]) * k, 0)
+      if (p.radial) {
+        g.children.forEach((c, i) => {
+          if (!c.userData.quad) return
+          const a = (i * Math.PI) / 2 + Math.PI / 4
+          const r = 0.2 + (p.radial - 0.2) * k
+          c.position.set(Math.cos(a) * r, 0, Math.sin(a) * r)
+        })
+      }
+    })
+  })
+  const quad = (key, make) =>
+    [0, 1, 2, 3].map((i) => (
+      <group key={`${key}${i}`} userData={{ quad: true }}>
+        {make(i)}
+      </group>
+    ))
+  return (
+    <group position={position}>
+      <Cyl p={[0, 0.5, 0]} args={[0.45, 0.55, 1, 24]} m={M.black} />
+      <Cyl p={[0, 1.02, 0]} args={[0.5, 0.5, 0.04, 24]} m={M.gold} />
+      <group position={[0, 1.95, 0]}>
+        {/* drei's first Html in this tree mounts empty under React 19; this blank one absorbs that */}
+        {labels && <Html>{' '}</Html>}
+        <group ref={(g) => (parts.current.mics = g)}>
+          {quad('m', () => (
+            <mesh castShadow material={M.black}>
+              <cylinderGeometry args={[0.045, 0.045, 0.05, 14]} />
+            </mesh>
+          ))}
+          {labels && <PartLabel label="MIC × 4" meta="ICS-43434 · I2S" side="right" />}
+        </group>
+        <group ref={(g) => (parts.current.pcb = g)}>
+          <Box p={[0, 0, 0]} s={[0.46, 0.03, 0.64]} m={M.pcb} />
+          <Box p={[0, 0.035, -0.12]} s={[0.18, 0.03, 0.2]} m={M.metal} />
+          <Box p={[0.1, 0.03, 0.14]} s={[0.08, 0.02, 0.08]} m={M.black} />
+          <Box p={[-0.1, 0.03, 0.14]} s={[0.08, 0.02, 0.08]} m={M.black} />
+          {labels && <PartLabel label="PCB · ESP32-S3" meta="KICAD · 5 CUSTOM BOARDS" side="left" />}
+        </group>
+        <group ref={(g) => (parts.current.battery = g)}>
+          <Box p={[0, 0, 0]} s={[0.38, 0.06, 0.5]} m={M.plasticLight} />
+          {labels && <PartLabel label="BATTERY" meta="[CONFIRM: BATTERY]" side="right" />}
+        </group>
+        <group ref={(g) => (parts.current.motors = g)}>
+          {quad('h', () => (
+            <mesh castShadow material={M.chrome}>
+              <cylinderGeometry args={[0.07, 0.07, 0.03, 20]} />
+            </mesh>
+          ))}
+          {labels && <PartLabel label="HAPTIC × 4" meta="DRV2605L · I2C" side="left" />}
+        </group>
+        <group ref={(g) => (parts.current.frame = g)}>
+          <mesh scale={[1, 1, 1.38]} rotation={[Math.PI / 2, 0, 0]} castShadow material={M.concrete}>
+            <torusGeometry args={[0.34, 0.035, 10, 48]} />
+          </mesh>
+          {labels && <PartLabel label="FRAME" meta="SHAPE TBC" side="left" />}
+        </group>
+      </group>
+      {/* best light on the road: a hard key from above-front, cool rim from behind, warm low fill */}
+      <Spot position={[1.2, 4.2, 1.6]} target={[0, 1.6, 0]} color={HEX.flood} intensity={26} distance={8} angle={0.42} penumbra={0.55} decay={1.3} castShadow />
+      <pointLight position={[-0.6, 2.2, -1.4]} color="#9DB8FF" intensity={5} distance={4} decay={1.6} />
+      <pointLight position={[0.8, 0.9, 1.1]} color="#FFB868" intensity={1.6} distance={3} decay={1.6} />
     </group>
   )
 }

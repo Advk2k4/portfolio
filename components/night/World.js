@@ -8,7 +8,7 @@ import { Html, Environment, Lightformer } from '@react-three/drei'
 import * as THREE from 'three'
 import { mats } from './kit'
 import { HEX } from './palette'
-import { Workshop, EchoSafeStand, Tunnel, Floodlight, Garage, Cafe, PitStops, Pine, Palm, StreetLamp, Ball, Box, Spot } from './places'
+import { Workshop, EchoSafeExploded, Tunnel, Floodlight, Garage, Cafe, PitStops, Pine, Palm, StreetLamp, Ball, Box, Spot } from './places'
 
 // The road: a rounded rectangle loop. Its centre line is also the scroll-progress line later.
 const LOOP = { x0: -13, x1: 13, z0: -8.5, z1: 3, r: 3.5, w: 2.4 }
@@ -170,7 +170,7 @@ function Label({ n, name, meta, at, left }) {
   )
 }
 
-export function Scene({ labels }) {
+export function Scene({ labels, fx, onSelect, partLabels = true }) {
   const M = mats()
   return (
     <>
@@ -198,14 +198,14 @@ export function Scene({ labels }) {
       />
       <Island />
       <Workshop position={[-7.2, 0, -11.4]} />
-      <EchoSafeStand position={[-1.9, 0, -10.6]} />
+      <EchoSafeExploded position={[-1.9, 0, -10.6]} fx={fx} labels={partLabels} />
       <Garage position={[5, 0, -11.6]} />
       <Tunnel position={[13, 0, -3]} />
       <Floodlight position={[16.8, 0, -7.6]} aim={[13, 0, -6]} />
       <Floodlight position={[16.8, 0, 1.6]} aim={[13, 0, 0]} />
       <Ball p={[11.4, 0.22, 0.9]} />
       <Cafe position={[-16.6, 0, -2.6]} rotation={[0, Math.PI / 2, 0]} />
-      <PitStops position={[0, 0, 0.5]} />
+      <PitStops position={[0, 0, 0.5]} onSelect={onSelect} />
       {/* Massachusetts pines by the workshop, coconut palms by the cafe */}
       {[
         [-12, -12, 1.1],
@@ -259,7 +259,7 @@ export default function NightWorld({ labels = true, className = '', narrow = fal
       }}
       gl={{ antialias: true }}
     >
-      <Scene labels={labels} />
+      <Scene labels={labels} partLabels={false} />
     </Canvas>
   )
 }
