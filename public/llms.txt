@@ -8,6 +8,10 @@
 - GitHub: https://github.com/Advk2k4
 - Résumé (PDF): https://aadvik.vercel.app/AadvikMishra_Resume.pdf
 
+The homepage opens on "Aadvik's Ride", a small 3D world you can ride a motorcycle through: billboards for each project, an arch for each role, a playable EchoSafe demo, a football pitch and a contact post office. The same content is in plain HTML sections below it.
+
+Off the clock he rides a Royal Enfield Goan Classic 350 and supports Real Madrid.
+
 ## Featured project: EchoSafe
 
 - [EchoSafe](https://github.com/Advk2k4/echosafe): an ear-worn wearable that tells deaf and hard-of-hearing people what a sound was and which way it came from. A group senior design capstone at UMass Amherst (Spring 2026); Aadvik was team lead and owned the ML pipeline end to end plus every software-hardware integration, and designed the directional alert system. Four MEMS microphones feed an ESP32-S3 that classifies horns, bells, sirens, gunshots and background noise on the device (91% accuracy), uses arrival-time differences between the mics to find the direction, and buzzes a haptic motor on that side. Five custom KiCad PCBs were designed; the capstone board was fabricated, brought up and stress-tested. The idea was checked with the hard-of-hearing community on r/hardofhearing (4,000+ views, about 30 comments). Aadvik is the only team member still developing it.

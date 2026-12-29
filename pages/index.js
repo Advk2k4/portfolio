@@ -1,6 +1,6 @@
 import Head from 'next/head'
 import Navigation from '../components/Navigation'
-import Hero from '../components/Hero'
+import HeroWorld from '../components/HeroWorld'
 import AboutSection from '../components/AboutSection'
 import EchoSafeSection from '../components/EchoSafeSection'
 import ProjectsSection from '../components/ProjectsSection'
@@ -128,7 +128,7 @@ export default function Home() {
       <Cursor />
       <Navigation />
       <main id="main">
-        <Hero />
+        <HeroWorld />
         <AboutSection />
         <EchoSafeSection />
         <ProjectsSection />

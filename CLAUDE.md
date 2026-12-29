@@ -26,12 +26,14 @@ Runtime dependencies: `next`, `react`, `react-dom`, `@vercel/speed-insights`, `t
 
 **Components** (`components/`):
 - `Navigation`: fixed pill nav, IntersectionObserver active state, full-screen mobile menu.
-- `Hero`: name, one-line intro, CTAs, link pills, and a stage that shows the 3D board. Until the 3D is ready, and permanently under reduced motion or without WebGL, it shows the 2D photo sticker and `SignalCanvas` traces instead.
-- `BoardScene` (plain three.js, dynamically imported, never SSR): the hero diorama. A toy circuit board whose parts are projects (`PROJECTS` at the top) with the photo as a standee; drag to turn, hover lifts a part with a label, click jumps to its anchor. Models are built from primitives; traces and silkscreen are one canvas texture.
-- `PlayMode` + `world/` (the "Aadvik's workbench" game, opened by the hero's Play button or W/A/S/D/↑ at the top of the page): full-screen overlay portalled into `#app-root` (keeps the fonts, sits above the nav).
-  - `world/data.js`: zone layout and copy (`ZONES`, `ROADS`, `HALF`), shared with the minimap. Zone copy must stay factual.
-  - `world/createWorld.js`: three.js + cannon-es. A raycast-vehicle car (arrows/WASD, Shift boost, Space jump, H horn, R reset), toon shading, particles, skid marks, camera shake, and one playable area per zone: EchoSafe (honk, mic towers light in arrival order, nearest motor buzzes), MicroVibe (fan wind), TinyTemp (OLED shows your speed), NoC (light 9 router pads), capacitor bowling, jump ramps, contact signs, about standee. The ground is a big static box, not a `CANNON.Plane`: cannon-es 0.20 raycasts miss a rotated plane on half the map. `?debug` exposes `window.__world` (teleport) for browser tests.
-  - `world/audio.js`: every sound is synthesized with Web Audio (no audio files).
+- `HeroWorld`: the homepage hero IS a game, "Aadvik's Ride". A full-height low-poly world with the name, intro and a Ride button on top. On desktop, Ride or W/A/S/D/↑/←/→ (while the hero is in view) hands you the motorcycle in place; Esc stops. On touch screens Ride goes full screen with a joystick plus BOOST/JUMP/HORN. HUD: help panel, mute, round speedometer, minimap, toasts and a zone card that links into the page sections. Reduced motion or no WebGL shows `Hero` instead.
+- `Hero`: the plain 2D hero (name, intro, CTAs, link pills, photo sticker, `SignalCanvas` traces). Used only as the fallback for `HeroWorld`.
+- `world/` (dynamically imported, never SSR):
+  - `world/data.js`: layout and copy, shared with the minimap: `ROADS`, `PLACES` (garage, EchoSafe Lab, pitch, mountain pass, Project Avenue, post office), `BILLBOARDS` (built from `lib/projects.js`), `ARCHES` (built from `lib/experience.js`), `SKILLS`, `RAMPS`, `PITCH`. Copy must stay factual.
+  - `world/createWorld.js`: three.js + cannon-es. The bike is an arcade controller that follows the analytic terrain height `H(x, z)` (lean, wheelie on boost, jumps, ramp launches, landings); trees/rocks/buildings are circle and box colliders. cannon-es only runs the props: football + goals (goal → cheer, confetti, toast), skill crates, knockable contact signs, pushed by a kinematic sphere at the bike. The ground is a big static box, not a `CANNON.Plane` (cannon-es 0.20 raycasts miss rotated planes). EchoSafe Lab: honk (H) and the four mic towers light in arrival order, nearest motor buzzes. `?debug` exposes `window.__world` (`teleport(x, z, heading)`) for browser tests.
+  - `world/bike.js`: the motorcycle and rider built from primitives (a black single-cylinder classic; no brand logos).
+  - `world/audio.js`: every sound is synthesized with Web Audio (no audio files): thumping single-cylinder engine, horn, crowd cheer, landings.
+  - No club crests or brand logos anywhere in the world: words and colours only.
 - `EchoSafeSection` + `EchoSafeDemo`: the featured capstone. The demo is an interactive illustration (pick a sound, click around the head, mics light up in arrival order, nearest motor buzzes; optional Web Audio synth).
 - `ProjectsSection` + `ProjectVisuals`: filterable card grid. `ProjectVisuals` draws a visual for every card (`route`, `spectrum`, `mesh`, `layout`, `thermo`, `eeg`, `digit`, `bias`, `walk`, `hand`, `ecg`, `mood`, `pins`, `queue`, `code`, `food`). Keep them deterministic (no `Math.random`).
 - `Cursor`: replaces the system cursor with one circle (never both) on fine pointers; grows over interactive elements, light outline inside `.on-dark` sections. Off under reduced motion.
@@ -46,7 +48,7 @@ Runtime dependencies: `next`, `react`, `react-dom`, `@vercel/speed-insights`, `t
 - **Projects**: edit the `projects` array in `lib/projects.js`. Fields: `id`, `title`, `meta`, `category` (`hardware`|`vlsi`|`ml`|`software`), `visual` (a key of `VISUALS` in `components/ProjectVisuals.js`), `blurb`, `tags`, `links`, optional `award`, `contain`.
 - **Skills**: edit `skillGroups` in `lib/skills.js`. `used` lists project ids or `role:*` keys as evidence.
 - **EchoSafe**: `FACTS`, `PIPELINE`, `TIMELINE` at the top of `components/EchoSafeSection.js`.
-- **Experience**: `experiences` array in `components/ExperienceSection.js`.
+- **Experience**: `experiences` array in `lib/experience.js` (feeds the Experience section and the world's arches).
 - **Resume**: replace `public/AadvikMishra_Resume.pdf`. **Profile image**: `public/Aadvik.jpeg`.
 
 ## Content rules

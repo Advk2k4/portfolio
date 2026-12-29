@@ -11,6 +11,7 @@ const FACTS = [
   { label: 'Coursework', value: 'VLSI Design, Embedded Systems, Digital Systems, Computer Architecture, Signals & Systems' },
   { label: 'Now', value: 'Volunteer AI software developer at MatchingDonors' },
   { label: 'Looking for', value: 'Full-time roles in embedded, firmware, hardware, VLSI or software engineering' },
+  { label: 'Off the clock', value: 'Riding my Royal Enfield Goan Classic 350 (Shack Black) and watching Real Madrid' },
 ]
 
 export default function AboutSection() {
