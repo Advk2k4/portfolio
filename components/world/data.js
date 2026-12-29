@@ -1,151 +1,203 @@
-// Layout and copy for the ride-around world. Shared by the 3D world and its HUD (minimap, cards).
-// Units are metres. x = east, z = south. The bike starts at the garage facing north (-z).
-// All copy must stay factual: project text comes from lib/projects.js, roles from lib/experience.js.
+// Layout and copy for "Aadvik's Ride": a small island you ride a motorcycle around.
+// Units are metres. x = east, z = south, heading 0 = north (-z). The bike starts south of the
+// painted title at the hub, facing north. Every stop has a panel with real content:
+// projects come from lib/projects.js, roles from lib/experience.js, skills from lib/skills.js.
 
 import { projects } from '../../lib/projects'
 import { experiences } from '../../lib/experience'
+import { skillGroups } from '../../lib/skills'
 
-export const EDGE = 100 // soft edge of the ridable area (radius)
-export const RING = 40 // ring road radius
+export const ISLAND = 46 // shoreline radius
+export const RIDE = 41.5 // the bike stays inside this radius
+export const PATH_HALF = 1.7
 
-// ---- roads (polylines). Everything within ROAD_HALF of these is flat tarmac. ----
-export const ROAD_HALF = 3.6
-const ring = Array.from({ length: 65 }, (_, i) => {
-  const a = (i / 64) * Math.PI * 2
-  return [Math.cos(a) * RING, Math.sin(a) * RING]
-})
-export const ROADS = [
-  ring,
-  [[0, 0], [0, -48]], // north to the EchoSafe lab
-  [[0, 0], [48, 0]], // east to the pitch
-  [[0, 12], [0, 82]], // south: Experience Road
-  [[-6, 0], [-86, 0]], // west: Project Avenue
-  [[0, 0], [46, -46]], // north-east to the mountain pass
-  [[0, 0], [-44, 44]], // south-west to the post office
+export const SPAWN = { x: 0, z: 9, h: 0 }
+
+// ---- the places ----
+export const HUB = { x: 0, z: 0 }
+export const ECHO = { x: 0, z: -27 }
+export const PROJECTS_AT = { x: 27, z: -1 }
+export const EXPERIENCE_AT = { x: 0, z: 20 } // the milestones run south from here
+export const PITCH = { x: -27, z: -2, hl: 10, hw: 6.5, goalW: 5, goalH: 2 }
+export const CONTACT = { x: -19, z: 22 }
+export const HILL = { x: 20, z: -25, h: 6.5, s: 6.5 }
+export const SKILLS_AT = { x: -12, z: -13 }
+
+// paths (polylines), drawn as sand on the grass
+export const PATHS = [
+  [[0, 6], [0, -21]],
+  [[4, 0], [18, -1]],
+  [[0, 6], [0, 40]],
+  [[-4, 0], [-15, -1]],
+  [[-3, 4], [-15, 18]],
+  [[3, -4], [14, -19]],
+  [[-3, -3], [-9, -10]],
 ]
 
-// ---- project billboards along Project Avenue ----
-const AVENUE = ['echosafe', 'microvibe', 'farewise', 'tinytemp', 'noc', 'accumulator', 'foolingai', 'digit', 'safestride', 'uplay']
-export const BILLBOARDS = AVENUE.map((id, i) => {
-  const p = projects.find((q) => q.id === id) || { id, title: 'EchoSafe', meta: 'Senior design capstone · team lead', blurb: '' }
-  // all on the north side, facing south: the camera always looks north
+// Projects on the east field: 8 pads, 2 rows of 4
+const FEATURED = ['microvibe', 'farewise', 'tinytemp', 'noc', 'accumulator', 'foolingai', 'digit', 'safestride']
+export const PADS = FEATURED.map((id, i) => {
+  const p = projects.find((q) => q.id === id)
   return {
     id: `p-${id}`,
-    project: id,
-    x: -16 - i * 6.8,
-    z: -9,
-    title: id === 'echosafe' ? 'EchoSafe' : p.title,
-    meta: id === 'echosafe' ? 'Senior design capstone · team lead' : p.meta,
-    blurb:
-      id === 'echosafe'
-        ? 'An ear-worn wearable that tells deaf and hard-of-hearing people what a sound was and which way it came from.'
-        : p.blurb,
+    kind: 'project',
+    x: PROJECTS_AT.x - 7.5 + (i % 4) * 5,
+    z: PROJECTS_AT.z - 3 + Math.floor(i / 4) * 6,
+    r: 2.4,
+    category: p.category,
+    kicker: p.meta,
+    title: p.title,
+    blurb: p.blurb,
+    tags: p.tags,
     award: p.award,
-    category: p.category || 'hardware',
-    anchor: id === 'echosafe' ? '#echosafe' : `#p-${id}`,
+    links: p.links,
+    anchor: `#p-${id}`,
+    action: 'See it on the page',
   }
 })
 
-// ---- arches along Experience Road (oldest first, riding away from the garage) ----
-export const ARCHES = [...experiences].reverse().map((e, i) => ({
-  id: `arch-${i}`,
-  x: 0,
-  z: 22 + i * 11,
+// Experience: a milestone post per role, oldest nearest the hub
+export const MILESTONES = [...experiences].reverse().map((e, i) => ({
+  id: `role-${i}`,
+  kind: 'role',
+  x: i % 2 ? 3.4 : -3.4,
+  z: EXPERIENCE_AT.z - 3 + i * 4.6,
+  r: 2.6,
+  kicker: e.period,
   title: e.title,
-  company: e.company,
-  period: e.period,
-  blurb: e.bullets[0],
+  sub: e.company,
+  bullets: e.bullets,
   current: Boolean(e.current),
+  anchor: '#experience',
+  action: 'See my experience',
 }))
 
-// ---- the big places (zones) ----
+const SKILL_LIST = skillGroups.map((g) => ({ name: g.name, items: g.skills.map((s) => s.name) }))
+
 export const PLACES = [
   {
-    id: 'garage',
-    title: 'Aadvik’s Garage',
-    x: 0,
-    z: 6,
-    r: 9,
-    color: '#FF5B23',
-    kicker: 'Start here',
+    id: 'hub',
+    kind: 'place',
+    x: HUB.x,
+    z: HUB.z,
+    r: 4.5,
+    label: 'START',
+    kicker: 'Hi, I’m Aadvik',
+    title: 'Computer engineer',
     blurb:
-      'Hi, I’m Aadvik: a computer engineer (UMass Amherst ’26) who builds the hardware, the firmware, and the software around it. Open to full-time roles.',
-    hint: 'Those crates are my skills. Go knock them over.',
+      'I graduated from UMass Amherst in May 2026 with a B.S. in Computer Engineering. I build the hardware, the firmware, and the software around it, and I’m open to full-time roles in embedded, firmware, hardware, VLSI or software engineering.',
+    hint: 'Every stop on this island is part of my portfolio. The signs point the way.',
     anchor: '#about',
     action: 'Read about me',
   },
   {
     id: 'echosafe',
-    title: 'EchoSafe Lab',
-    x: 0,
-    z: -62,
-    r: 15,
-    color: '#D5F542',
-    kicker: 'Featured project · team lead',
+    kind: 'place',
+    x: ECHO.x,
+    z: ECHO.z,
+    r: 8,
+    label: 'ECHOSAFE LAB',
+    kicker: 'Featured · senior design capstone · team lead',
+    title: 'EchoSafe',
     blurb:
-      'An ear-worn wearable that tells deaf and hard-of-hearing people what a sound was and which way it came from: four mics, an ESP32-S3 running the classifier, and a haptic motor on each side.',
-    hint: 'Press H to honk. The mic that hears you first lights up, and the motor on your side buzzes.',
+      'An ear-worn wearable that tells deaf and hard-of-hearing people what a sound was and which way it came from. Four mics and an ESP32-S3 run a 91% accurate sound classifier, and a haptic motor buzzes on the side the sound came from. I led the team, built the ML pipeline and did all the software-hardware integration.',
+    hint: 'Press H (or HORN) to honk: the mics light up in the order they hear you, and the nearest motor buzzes.',
     anchor: '#echosafe',
     action: 'Open EchoSafe',
   },
   {
+    id: 'projects',
+    kind: 'place',
+    x: PROJECTS_AT.x - 13,
+    z: PROJECTS_AT.z,
+    r: 3,
+    label: 'PROJECTS',
+    kicker: 'Projects',
+    title: 'Eight builds, one pad each',
+    blurb: 'Hardware, chips, ML and software. Ride onto a pad to open a project.',
+    anchor: '#projects',
+    action: 'See all projects',
+  },
+  {
+    id: 'experience',
+    kind: 'place',
+    x: EXPERIENCE_AT.x,
+    z: EXPERIENCE_AT.z - 7,
+    r: 2.5,
+    label: 'EXPERIENCE',
+    kicker: 'Experience',
+    title: 'Ride the timeline',
+    blurb: 'One post per role, oldest first. Ride past each one.',
+    anchor: '#experience',
+    action: 'See my experience',
+  },
+  {
+    id: 'skills',
+    kind: 'place',
+    x: SKILLS_AT.x,
+    z: SKILLS_AT.z,
+    r: 5.5,
+    label: 'SKILLS',
+    kicker: 'Skills',
+    title: 'What I work with',
+    skills: SKILL_LIST,
+    hint: 'Those crates are skills. Knock them all over.',
+    anchor: '#skills',
+    action: 'Explore my skills',
+  },
+  {
     id: 'pitch',
-    title: 'The pitch',
-    x: 66,
-    z: 0,
-    r: 20,
-    color: '#FFFFFF',
-    kicker: 'Off the clock · Real Madrid fan',
-    blurb: 'When I’m not building things I’m watching Real Madrid. Push the ball into a goal.',
-    hint: 'Ride into the ball to dribble it. Score to hear the crowd.',
+    kind: 'place',
+    x: PITCH.x,
+    z: PITCH.z,
+    r: 9.5,
+    label: 'THE PITCH',
+    kicker: 'Off the clock',
+    title: 'Real Madrid fan',
+    blurb: 'When I’m not building things I’m watching Real Madrid.',
+    hint: 'Ride into the ball and push it into a goal.',
   },
   {
     id: 'pass',
-    title: 'The mountain pass',
-    x: 64,
-    z: -64,
-    r: 22,
-    color: '#FF5B23',
-    kicker: 'Off the clock · motorcycles',
-    blurb: 'I ride a Royal Enfield Goan Classic 350 in Shack Black. This bike is my best guess at it in code.',
-    hint: 'Ride up the hill and boost off the top.',
+    kind: 'place',
+    x: HILL.x,
+    z: HILL.z,
+    r: 6,
+    label: 'THE HILL',
+    kicker: 'Off the clock',
+    title: 'Motorcycles',
+    blurb: 'I ride a Royal Enfield Goan Classic 350 in Shack Black. The bike you’re on is my best guess at it in code.',
+    hint: 'Hold Shift over the top to catch some air.',
   },
   {
-    id: 'avenue',
-    title: 'Project Avenue',
-    x: -50,
-    z: 0,
-    r: 0, // the avenue itself has no card; each billboard does
-    color: '#D5F542',
-  },
-  {
-    id: 'post',
-    title: 'Post office',
-    x: -52,
-    z: 52,
-    r: 12,
-    color: '#FF5B23',
+    id: 'contact',
+    kind: 'place',
+    x: CONTACT.x,
+    z: CONTACT.z,
+    r: 6.5,
+    label: 'CONTACT',
     kicker: 'Contact',
+    title: 'Let’s talk',
     blurb: 'Open to full-time roles in embedded, firmware, hardware, VLSI or software engineering.',
-    hint: 'The signs fall over if you ride into them. They stand back up.',
     links: [
       { label: 'Email', href: 'mailto:aadvikmishra7@gmail.com' },
       { label: 'LinkedIn', href: 'https://www.linkedin.com/in/aadvikm' },
       { label: 'GitHub', href: 'https://github.com/Advk2k4' },
       { label: 'Résumé', href: '/AadvikMishra_Resume.pdf' },
     ],
+    anchor: '#contact',
+    action: 'Contact section',
   },
 ]
 
-// The bike's skills crates at the garage
-export const SKILLS = ['Python', 'Java', 'C / C++', 'KiCad', 'ESP32-S3', 'PCB layout', 'Cadence', 'TensorFlow', 'React', 'MATLAB', 'SQL', 'Git']
+// Discoverable stops (for the "explored" counter)
+export const STOPS = [...PLACES, ...PADS, ...MILESTONES]
 
-// Kicker ramps out in the fields: [x, z, heading (rad, 0 = north), length, height]
+// Skill crates: one per skill, stacked into a little wall
+export const CRATES = ['Python', 'C / C++', 'Java', 'KiCad', 'ESP32-S3', 'PCB layout', 'Cadence', 'TensorFlow', 'React', 'MATLAB']
+
+// Ramps: [x, z, heading (rad, 0 = north), length, height]
 export const RAMPS = [
-  [22, 18, -Math.PI / 4, 7, 2.2],
-  [-22, -22, Math.PI * 0.75, 7, 2.6],
-  [30, -13, Math.PI / 3, 6, 1.8],
+  [12, 15, -Math.PI / 2, 6, 1.8],
+  [-14, -27, Math.PI / 4, 6, 2],
 ]
-
-// Pitch geometry
-export const PITCH = { x: 66, z: 0, hl: 18, hw: 11, goalW: 7, goalH: 2.4 }
