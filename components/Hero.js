@@ -3,7 +3,7 @@ import Image from 'next/image'
 import dynamic from 'next/dynamic'
 import SignalCanvas from './SignalCanvas'
 
-const DriveMode = dynamic(() => import('./DriveMode'), { ssr: false })
+const PlayMode = dynamic(() => import('./PlayMode'), { ssr: false })
 
 const LINKS = [
   { label: 'GitHub', href: 'https://github.com/Advk2k4', external: true },
@@ -114,6 +114,25 @@ export default function Hero() {
     apiRef.current && apiRef.current.setPaused(paused || driving)
   }, [paused, driving])
 
+  // At the very top of the page, W/A/S/D or ↑ drops you straight into the world.
+  // (↓ and the other arrows are left alone so keyboard users can still scroll.)
+  useEffect(() => {
+    if (three !== 'on' || driving) return
+    const onKey = (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return
+      const t = e.target
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return
+      if (window.scrollY > 40) return
+      const k = e.key.toLowerCase()
+      if (['w', 'a', 's', 'd', 'arrowup'].includes(k)) {
+        e.preventDefault()
+        setDriving(true)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [three, driving])
+
   const closeDrive = useCallback(() => setDriving(false), [])
   const on = three === 'on'
 
@@ -201,9 +220,11 @@ export default function Hero() {
           {on && (
             <div className="enter mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 md:-mt-6">
               <button type="button" onClick={() => setDriving(true)} className="btn btn-solid min-h-[44px] px-5 text-sm">
-                <span aria-hidden="true">🕹️</span> Drive around
+                <span aria-hidden="true">🕹️</span> Play: drive around my work
               </button>
-              <p className="font-mono text-xs text-muted">drag to turn · click a part</p>
+              <p className="font-mono text-xs text-muted">
+                <span className="hidden [@media(pointer:fine)]:inline">or press W / ↑ · </span>drag to turn · click a part
+              </p>
             </div>
           )}
           <ul className="sr-only" aria-label="Projects on the board">
@@ -229,7 +250,7 @@ export default function Hero() {
         </svg>
       </button>
 
-      {driving && fonts && <DriveMode fonts={fonts} onClose={closeDrive} />}
+      {driving && fonts && <PlayMode fonts={fonts} onClose={closeDrive} />}
     </section>
   )
 }

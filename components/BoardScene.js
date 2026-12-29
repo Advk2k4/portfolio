@@ -1,12 +1,9 @@
 // The 3D circuit board. Plain three.js, loaded on demand (never during SSR).
 //
-//   createBoardScene(container, options) -> { dispose, setPaused, setInput }
+//   createBoardScene(container, options) -> { dispose, setPaused }
 //
-// mode 'hero':  a diorama you can drag to turn; hovering a part lifts it and shows its name,
-//               clicking it calls onSelect(project).
-// mode 'drive': full-screen; a little rover drives over the board with setInput({ throttle, steer }),
-//               loose parts get knocked around, and onNear(project | null) fires when the rover
-//               pulls up next to a project.
+// The hero diorama: drag to turn it; hovering a part lifts it and shows its name, clicking it
+// calls onSelect(project). The drivable world lives in components/world/.
 //
 // Every model is built from primitives here: no model files. The board's copper traces and
 // silkscreen are painted on one canvas texture; signal pulses are small glowing beads riding
@@ -498,73 +495,28 @@ function makeLoose(kind) {
   return g
 }
 
-function makeRover() {
-  const g = new THREE.Group()
-  const body = rbox(0.62, 0.26, 0.9, 0.1, mat(C.signal, { roughness: 0.45 }))
-  body.position.y = 0.3
-  g.add(body)
-  const cab = rbox(0.46, 0.2, 0.38, 0.07, mat(C.paper))
-  cab.position.set(0, 0.52, -0.1)
-  g.add(cab)
-  const visor = rbox(0.4, 0.1, 0.05, 0.02, mat(C.ink))
-  visor.position.set(0, 0.54, 0.1)
-  g.add(visor)
-  const lights = new THREE.MeshStandardMaterial({ color: C.lime, emissive: C.lime, emissiveIntensity: 0.8 })
-  for (const x of [-0.18, 0.18]) {
-    const l = rbox(0.12, 0.06, 0.04, 0.02, lights)
-    l.position.set(x, 0.32, 0.46)
-    g.add(l)
-  }
-  const mast = cyl(0.015, 0.015, 0.42, mat(C.ink), 8)
-  mast.position.set(0.2, 0.75, -0.3)
-  g.add(mast)
-  const tip = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 8), lights)
-  tip.position.set(0.2, 0.97, -0.3)
-  g.add(tip)
-  const wheels = []
-  const front = []
-  const wGeo = new THREE.CylinderGeometry(0.15, 0.15, 0.12, 20)
-  const wMat = mat(C.ink, { roughness: 0.8 })
-  for (const [x, z] of [[-0.36, 0.3], [0.36, 0.3], [-0.36, -0.3], [0.36, -0.3]]) {
-    const holder = new THREE.Group()
-    holder.position.set(x, 0.15, z)
-    const w = new THREE.Mesh(wGeo, wMat)
-    w.rotation.z = Math.PI / 2
-    w.castShadow = true
-    holder.add(w)
-    g.add(holder)
-    wheels.push(w)
-    if (z > 0) front.push(holder)
-  }
-  g.userData.wheels = wheels
-  g.userData.front = front
-  return g
-}
-
 // ---------- scene ----------
 
 export function createBoardScene(container, opts = {}) {
-  const { mode = 'hero', fonts = { mono: 'monospace', display: 'sans-serif' }, photoUrl = '/Aadvik.jpeg', onSelect, onNear } = opts
-  const drive = mode === 'drive'
+  const { fonts = { mono: 'monospace', display: 'sans-serif' }, photoUrl = '/Aadvik.jpeg', onSelect } = opts
   const finePointer = window.matchMedia('(pointer: fine)').matches
   const lowPower = !finePointer || window.innerWidth < 768
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lowPower ? 1.5 : 2))
   renderer.outputColorSpace = THREE.SRGBColorSpace
-  renderer.shadowMap.enabled = !lowPower || drive
+  renderer.shadowMap.enabled = !lowPower
   renderer.shadowMap.type = THREE.PCFShadowMap
   const canvas = renderer.domElement
   canvas.style.display = 'block'
   canvas.style.width = '100%'
   canvas.style.height = '100%'
-  canvas.style.touchAction = drive ? 'none' : 'pan-y'
+  canvas.style.touchAction = 'pan-y'
   canvas.setAttribute('aria-hidden', 'true')
   container.appendChild(canvas)
 
   const scene = new THREE.Scene()
-  if (drive) scene.background = new THREE.Color(C.paper)
-  const camera = new THREE.PerspectiveCamera(drive ? 42 : 30, 1, 0.1, 200)
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 200)
 
   scene.add(new THREE.HemisphereLight('#FFF8EA', '#C9C1B2', 1.7))
   const sun = new THREE.DirectionalLight('#FFF1DC', 2.3)
@@ -580,7 +532,7 @@ export function createBoardScene(container, opts = {}) {
   scene.add(world)
 
   // floor shadow under the floating board
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: drive ? 0.12 : 0.16 }))
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.16 }))
   floor.rotation.x = -Math.PI / 2
   floor.position.y = -0.7
   floor.receiveShadow = true
@@ -634,7 +586,7 @@ export function createBoardScene(container, opts = {}) {
   const led = parts.find((x) => x.p.id === 'tinytemp').group.userData.led
   const nocNodes = parts.find((x) => x.p.id === 'noc').group.userData.nodes
 
-  // loose parts (pushable in drive mode)
+  // loose parts scattered on the board (decoration)
   const loose = LOOSE.map(([x, z, kind]) => {
     const m = makeLoose(kind)
     m.position.set(x, 0, z)
@@ -653,14 +605,6 @@ export function createBoardScene(container, opts = {}) {
     const ti = i % TRACES.length
     world.add(mesh)
     pulses.push({ mesh, ti, d: (i * 1.37) % traceLens[ti], speed: 1.2 + ((i * 0.37) % 1.1) })
-  }
-
-  // rover
-  let rover = null
-  const car = { x: 0, z: 0.95, h: -Math.PI / 2, v: 0, steer: 0 }
-  if (drive) {
-    rover = makeRover()
-    world.add(rover)
   }
 
   // ---------- hero interaction ----------
@@ -682,7 +626,7 @@ export function createBoardScene(container, opts = {}) {
   label.className =
     'pointer-events-none absolute left-0 top-0 z-10 hidden -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-xl border-2 border-ink bg-paper px-3 py-2 shadow-[3px_3px_0_#141414]'
   label.innerHTML = '<p class="font-display text-sm font-bold" data-n></p><p class="font-mono text-[11px] text-muted" data-b></p>'
-  if (!drive) container.appendChild(label)
+  container.appendChild(label)
 
   const pick = () => {
     ray.setFromCamera(pointer, camera)
@@ -725,115 +669,12 @@ export function createBoardScene(container, opts = {}) {
     tiltTarget = 0
     dragging = false
   }
-  if (!drive) {
+  {
     canvas.addEventListener('pointerdown', onDown)
     window.addEventListener('pointermove', onMove, { passive: true })
     window.addEventListener('pointerup', onUp)
     canvas.addEventListener('pointerleave', onLeave)
     canvas.addEventListener('pointercancel', onLeave)
-  }
-
-  // ---------- drive physics ----------
-  let input = { throttle: 0, steer: 0 }
-  let near = null
-  const obstacles = PROJECTS.map((p) => ({ x: p.x, z: p.z, hx: p.hx + 0.05, hz: p.hz + 0.05 }))
-  const LIMX = W / 2 - 0.35
-  const LIMZ = D / 2 - 0.35
-
-  const pushOut = (o, r, bounce) => {
-    for (const b of obstacles) {
-      const cx = Math.max(b.x - b.hx, Math.min(o.x, b.x + b.hx))
-      const cz = Math.max(b.z - b.hz, Math.min(o.z, b.z + b.hz))
-      const dx = o.x - cx
-      const dz = o.z - cz
-      const d2 = dx * dx + dz * dz
-      if (d2 < r * r) {
-        const d = Math.sqrt(d2) || 0.0001
-        const nx = d2 ? dx / d : 0
-        const nz = d2 ? dz / d : 1
-        o.x += nx * (r - d)
-        o.z += nz * (r - d)
-        bounce(nx, nz)
-      }
-    }
-    if (Math.abs(o.x) > LIMX) {
-      o.x = Math.sign(o.x) * LIMX
-      bounce(-Math.sign(o.x), 0)
-    }
-    if (Math.abs(o.z) > LIMZ) {
-      o.z = Math.sign(o.z) * LIMZ
-      bounce(0, -Math.sign(o.z))
-    }
-  }
-
-  const stepDrive = (dt) => {
-    const accel = 7
-    const maxV = 4.2
-    car.v += input.throttle * accel * dt
-    car.v *= Math.exp(-(input.throttle ? 0.9 : 2.6) * dt)
-    car.v = Math.max(-maxV * 0.5, Math.min(maxV, car.v))
-    car.steer += (input.steer * 0.55 - car.steer) * Math.min(1, dt * 10)
-    car.h -= car.steer * car.v * dt * 1.1
-    car.x += Math.sin(car.h) * car.v * dt
-    car.z += Math.cos(car.h) * car.v * dt
-    pushOut(car, 0.42, () => {
-      car.v *= -0.35
-    })
-    rover.position.set(car.x, 0, car.z)
-    rover.rotation.y = car.h
-    rover.rotation.z = -car.steer * Math.min(1, Math.abs(car.v) / maxV) * 0.08
-    for (const w of rover.userData.wheels) w.rotation.x += (car.v * dt) / 0.15
-    for (const f of rover.userData.front) f.rotation.y = car.steer * 0.9
-    // knock loose parts around
-    const cvx = Math.sin(car.h) * car.v
-    const cvz = Math.cos(car.h) * car.v
-    for (const l of loose) {
-      const dx = l.x - car.x
-      const dz = l.z - car.z
-      const d = Math.hypot(dx, dz)
-      const min = 0.42 + l.r
-      if (d < min && d > 0.0001) {
-        const nx = dx / d
-        const nz = dz / d
-        l.x += nx * (min - d)
-        l.z += nz * (min - d)
-        const hit = Math.max(1.2, Math.abs(car.v) * 1.1)
-        l.vx = cvx * 0.9 + nx * hit
-        l.vz = cvz * 0.9 + nz * hit
-        l.spin = (Math.random() - 0.5) * 18
-      }
-      l.x += l.vx * dt
-      l.z += l.vz * dt
-      const f = Math.exp(-2.2 * dt)
-      l.vx *= f
-      l.vz *= f
-      l.spin *= f
-      pushOut(l, l.r, (nx, nz) => {
-        const dot = l.vx * nx + l.vz * nz
-        if (dot < 0) {
-          l.vx -= 1.6 * dot * nx
-          l.vz -= 1.6 * dot * nz
-        }
-      })
-      l.m.position.set(l.x, Math.min(0.25, Math.hypot(l.vx, l.vz) * 0.05), l.z)
-      l.m.rotation.y += l.spin * dt
-    }
-    // which project are we parked next to?
-    let best = null
-    let bestD = 1e9
-    for (const { p } of parts) {
-      const dx = Math.max(0, Math.abs(car.x - p.x) - p.hx)
-      const dz = Math.max(0, Math.abs(car.z - p.z) - p.hz)
-      const d = Math.hypot(dx, dz)
-      if (d < 0.9 && d < bestD) {
-        best = p
-        bestD = d
-      }
-    }
-    if (best !== near) {
-      near = best
-      onNear && onNear(near)
-    }
   }
 
   // ---------- sizing ----------
@@ -882,20 +723,7 @@ export function createBoardScene(container, opts = {}) {
       }
     }
 
-    if (drive) {
-      stepDrive(dt)
-      camTarget.lerp(new THREE.Vector3(car.x * 0.85, 0, car.z * 0.85 + 0.6), 1 - Math.exp(-4 * dt))
-      const narrow = Math.max(1, 1.1 / camera.aspect)
-      const back = (6.4 + Math.abs(car.v) * 0.35) * narrow
-      camPos.set(camTarget.x, (8.6 + Math.abs(car.v) * 0.25) * narrow, camTarget.z + back)
-      camera.position.lerp(camPos, 1 - Math.exp(-3 * dt))
-      camera.lookAt(camTarget)
-      for (const { p, group } of parts) {
-        const target = near && near.id === p.id ? 0.22 : 0
-        group.userData.lift += (target - group.userData.lift) * Math.min(1, dt * 8)
-        group.position.y = group.userData.lift
-      }
-    } else {
+    {
       // idle sway, drag to turn, spring back after a while
       if (!dragging && t - lastInteract > 2.2) yawTarget = paused ? 0 : Math.sin(t * 0.32) * 0.2
       const k = 40
@@ -956,16 +784,13 @@ export function createBoardScene(container, opts = {}) {
     schedule()
   }
   document.addEventListener('visibilitychange', onVis)
-  canvas.style.cursor = drive ? 'default' : 'grab'
+  canvas.style.cursor = 'grab'
   schedule()
 
   return {
     canvas,
     setPaused(v) {
       paused = Boolean(v)
-    },
-    setInput(next) {
-      input = { ...input, ...next }
     },
     dispose() {
       cancelAnimationFrame(raf)

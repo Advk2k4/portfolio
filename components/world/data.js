@@ -1,0 +1,113 @@
+// Layout of the drivable world. Shared by the 3D world and the on-screen minimap.
+// Units are metres; x = east, z = south. The car starts at (0, 0) facing north (-z).
+
+export const HALF = 56 // the board runs from -HALF to +HALF on both axes
+
+export const ZONES = [
+  {
+    id: 'echosafe',
+    title: 'EchoSafe',
+    x: 0,
+    z: -34,
+    r: 12,
+    color: '#D5F542',
+    anchor: '#echosafe',
+    kicker: 'Featured project · team lead',
+    blurb:
+      'An ear-worn wearable that tells deaf and hard-of-hearing people what a sound was and which way it came from. Four mics, an ESP32-S3 running the classifier, and a haptic motor on each side.',
+    hint: 'Press H (or the horn button) to honk. The mic that hears you first lights up, and the motor on your side buzzes.',
+  },
+  {
+    id: 'microvibe',
+    title: 'MicroVibe',
+    x: 34,
+    z: 0,
+    r: 12,
+    color: '#FF5B23',
+    anchor: '#p-microvibe',
+    kicker: 'Hackachusetts 2026 · solo build',
+    blurb:
+      'A predictive-maintenance fault lab built from a $30 starter kit. An ESP32-S3 streams vibration data and a Python dashboard flags brake drag and rotor imbalance from the motor speed line.',
+    hint: 'Drive up to the fan. It blows back.',
+  },
+  {
+    id: 'tinytemp',
+    title: 'TinyTemp',
+    x: -34,
+    z: 0,
+    r: 12,
+    color: '#9EF0FF',
+    anchor: '#p-tinytemp',
+    kicker: 'Custom PCB · Mar 2025',
+    blurb: 'A battery-powered thermometer on a PCB I designed in KiCad: an ATtiny85, a TMP36 sensor and an SSD1306 OLED, with sleep modes for months of battery life.',
+    hint: 'The giant OLED is showing your speed. Push it past 12 m/s and the overheat LED trips.',
+  },
+  {
+    id: 'noc',
+    title: '3×3 mesh network-on-chip',
+    x: 0,
+    z: 34,
+    r: 12,
+    color: '#D5F542',
+    anchor: '#p-noc',
+    kicker: 'VLSI coursework · Dec 2025',
+    blurb: 'A 3×3 mesh NoC taken from RTL through synthesis in Synopsys Design Compiler and place-and-route in Cadence Innovus, with mixed-level simulation to check routing stays deadlock-free.',
+    hint: 'Drive over all nine routers to light up the mesh.',
+  },
+  {
+    id: 'bowling',
+    title: 'Capacitor bowling',
+    x: 29,
+    z: -29,
+    r: 10,
+    color: '#FF5B23',
+    anchor: '#projects',
+    kicker: 'Mini-game',
+    blurb: 'Ten electrolytic capacitors, one rover. While you are here, there are 16 real projects further down the page.',
+    hint: 'Knock all ten down for a strike. They reset when you drive away.',
+  },
+  {
+    id: 'ramps',
+    title: 'Jump pads',
+    x: -29,
+    z: -29,
+    r: 10,
+    color: '#D5F542',
+    anchor: '#experience',
+    kicker: 'Mini-game',
+    blurb: 'Three IC-package ramps. Hold Shift to boost into them, Space to hop.',
+    hint: 'Boost into the big chip.',
+  },
+  {
+    id: 'contact',
+    title: 'Say hi',
+    x: -29,
+    z: 29,
+    r: 10,
+    color: '#FF5B23',
+    kicker: 'Contact',
+    blurb: 'Open to full-time roles in embedded, firmware, hardware, VLSI or software engineering.',
+    links: [
+      { label: 'Email', href: 'mailto:aadvikmishra7@gmail.com' },
+      { label: 'LinkedIn', href: 'https://www.linkedin.com/in/aadvikm' },
+      { label: 'GitHub', href: 'https://github.com/Advk2k4' },
+      { label: 'Résumé', href: '/AadvikMishra_Resume.pdf' },
+    ],
+    hint: 'The signs fall over if you hit them. They stand back up.',
+  },
+  {
+    id: 'about',
+    title: 'About me',
+    x: 29,
+    z: 29,
+    r: 10,
+    color: '#D5F542',
+    anchor: '#about',
+    kicker: 'Hi, I’m Aadvik',
+    blurb: 'Computer engineer, UMass Amherst ’26. I build the hardware, the firmware, and the software around it, and I am looking for my first full-time role.',
+    hint: 'Read the rest on the site.',
+  },
+]
+
+// Roads are copper traces from the start pad to every zone.
+export const ROADS = ZONES.map((z) => [[0, 0], [z.x, z.z]])
