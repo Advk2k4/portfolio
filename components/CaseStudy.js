@@ -75,11 +75,16 @@ export default function CaseStudy() {
   useEffect(() => {
     if (!id) return undefined
     const raf = requestAnimationFrame(() => requestAnimationFrame(() => setShown(true)))
+    const prevOverflow = document.documentElement.style.overflow
     document.documentElement.style.overflow = 'hidden'
     closeBtn.current && closeBtn.current.focus({ preventScroll: true })
     if (panel.current) panel.current.scrollTop = 0
     const onKey = (e) => {
-      if (e.key === 'Escape') close()
+      if (e.key === 'Escape') {
+        e.stopPropagation() // don't also end a ride underneath
+        close()
+        return
+      }
       if (e.key !== 'Tab' || !panel.current) return
       const f = panel.current.querySelectorAll('a[href], button:not([disabled])')
       if (!f.length) return
@@ -96,7 +101,7 @@ export default function CaseStudy() {
     document.addEventListener('keydown', onKey)
     return () => {
       cancelAnimationFrame(raf)
-      document.documentElement.style.overflow = ''
+      document.documentElement.style.overflow = prevOverflow
       document.removeEventListener('keydown', onKey)
     }
   }, [id, close])

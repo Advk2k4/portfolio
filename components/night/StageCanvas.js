@@ -8,17 +8,25 @@ import * as THREE from 'three'
 import { Scene } from './World'
 import { STOPS } from '../../lib/stops'
 import { openCase } from '../../lib/caseStudies'
+import RideRig from './Ride'
 
 const DWELL = 0.18 // default share of each leg the camera stays parked at either end
 
 const ECHO = STOPS.findIndex((s) => s.id === 'echosafe')
+
+// quadratic bezier through control point c
+function bez(a, c, b, t, out) {
+  const u = 1 - t
+  return out.set(u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1], u * u * a[2] + 2 * u * t * c[2] + t * t * b[2])
+}
 
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 
 function poses(narrow) {
   return STOPS.map((s, i) => {
     if (narrow && s.narrow) return { ...s.cam, ...s.narrow, fov: 42 }
-    const pos = narrow
+    // phones pull back for a wider view, except inside the tunnel, where there is no room
+    const pos = narrow && !s.cam.via
       ? s.cam.pos.map((v, k) => s.cam.target[k] + (v - s.cam.target[k]) * 1.5)
       : s.cam.pos
     return { ...s.cam, pos, fov: i === 0 ? (narrow ? 42 : 29) : narrow ? 52 : 40 }
@@ -42,6 +50,10 @@ function CameraRig({ drive, narrow, fx }) {
   useFrame((_, dt) => {
     const d = drive.current
     const s = st.current
+    if (d.ride && d.ride.on) {
+      s.back = true
+      return
+    }
     const step = Math.min(dt, 0.05)
     const goal = d.reduced ? Math.round(d.target) : d.target
     const k = d.reduced ? 1 : 1 - Math.exp(-step * 3.4) // heavy-bike inertia
@@ -62,14 +74,33 @@ function CameraRig({ drive, narrow, fx }) {
     const e = easeInOut(raw)
     // EchoSafe opens up as the camera arrives
     fx.explode = Math.min(Math.max(1.6 - Math.abs(c - ECHO) * 2.2, 0), 1)
-    v.a.fromArray(A.pos).lerp(v.b.fromArray(B.pos), e)
-    v.a.y += Math.sin(Math.PI * e) * (A.lift || 0)
-    v.t.fromArray(A.target).lerp(v.u.fromArray(B.target), e)
+    const via = B.via || A.via
+    if (via) {
+      // a curved leg through a waypoint (the tunnel mouth): look at the last subject, then ahead
+      // along the road, then at the next subject
+      bez(A.pos, via, B.pos, e, v.a)
+      bez(A.pos, via, B.pos, Math.min(e + 0.1, 1), v.b)
+      v.b.sub(v.a)
+      if (v.b.lengthSq() < 1e-8) v.b.set(0, 0, 1)
+      v.b.normalize().multiplyScalar(6).add(v.a) // the point ahead
+      if (e < 0.3) v.t.fromArray(A.target).lerp(v.b, easeInOut(e / 0.3))
+      else if (e > 0.7) v.t.copy(v.b).lerp(v.u.fromArray(B.target), easeInOut((e - 0.7) / 0.3))
+      else v.t.copy(v.b)
+    } else {
+      v.a.fromArray(A.pos).lerp(v.b.fromArray(B.pos), e)
+      v.a.y += Math.sin(Math.PI * e) * (A.lift || 0)
+      v.t.fromArray(A.target).lerp(v.u.fromArray(B.target), e)
+    }
     // subtle parallax lean, scaled by how far the camera is from what it looks at
     const reach = v.a.distanceTo(v.t) * 0.02
     v.a.x += s.px * reach
     v.a.y += s.py * reach * 0.6
     camera.position.copy(v.a)
+    if (s.back) {
+      // back from a ride: force the stop framing to be re-applied
+      s.back = false
+      camera.fov = 0
+    }
     camera.lookAt(v.t)
     const fov = A.fov + (B.fov - A.fov) * e
     // close-ups leave room for the stop card: subject sits right of it (desktop) or above it (phone)
@@ -90,7 +121,7 @@ function CameraRig({ drive, narrow, fx }) {
 }
 
 export default function StageCanvas({ drive, narrow, labels }) {
-  const fx = useMemo(() => ({ explode: 0 }), [])
+  const fx = useMemo(() => ({ explode: 0, riding: false }), [])
   return (
     <Canvas
       className="!absolute inset-0"
@@ -106,6 +137,7 @@ export default function StageCanvas({ drive, narrow, labels }) {
     >
       <Scene labels={labels} fx={fx} onSelect={openCase} partLabels />
       <CameraRig drive={drive} narrow={narrow} fx={fx} />
+      <RideRig drive={drive} fx={fx} />
     </Canvas>
   )
 }

@@ -199,7 +199,7 @@ export function Scene({ labels, fx, onSelect, partLabels = true }) {
       <Island />
       <Workshop position={[-7.2, 0, -11.4]} />
       <EchoSafeExploded position={[-1.9, 0, -10.6]} fx={fx} labels={partLabels} />
-      <Garage position={[5, 0, -11.6]} />
+      <Garage position={[5, 0, -11.6]} fx={fx} />
       <Tunnel position={[13, 0, -3]} />
       <Floodlight position={[16.8, 0, -7.6]} aim={[13, 0, -6]} />
       <Floodlight position={[16.8, 0, 1.6]} aim={[13, 0, 0]} />

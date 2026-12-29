@@ -29,7 +29,7 @@ function useNarrow() {
   return n
 }
 
-function Hero() {
+function Hero({ onRide }) {
   return (
     <section id="home" className="wrap pb-8 pt-28 sm:pb-12 sm:pt-36">
       <p className="enter kicker text-muted" style={{ '--d': '0ms' }}>
@@ -51,7 +51,12 @@ function Hero() {
               Resume
             </a>
           </div>
-          <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.16em] text-muted">B.S. Computer Engineering · UMass Amherst ’26</p>
+          {onRide && (
+            <button type="button" onClick={onRide} className="link-draw mt-5 inline-flex min-h-[44px] items-center gap-2 text-[15px] font-semibold text-volt-ink">
+              Or ride the site <span aria-hidden="true">→</span>
+            </button>
+          )}
+          <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-muted">B.S. Computer Engineering · UMass Amherst ’26</p>
         </div>
       </div>
     </section>
@@ -109,6 +114,114 @@ function StopCard({ s, i, active }) {
   )
 }
 
+// what a ride-point key is called on screen
+function nearName(k) {
+  if (!k) return ''
+  if (k.startsWith('pit:')) {
+    const p = projects.find((x) => x.id === k.slice(4))
+    return p ? p.title : ''
+  }
+  const s = STOPS.find((x) => x.id === k)
+  return s ? s.name : ''
+}
+
+function Joystick({ drive }) {
+  const knob = useRef(null)
+  const dragging = useRef(null)
+  const set = (dx, dy) => {
+    const R = drive.current.ride
+    if (R) {
+      R.steer = Math.max(-1, Math.min(1, dx / 44))
+      R.throttle = Math.max(-1, Math.min(1, -dy / 44))
+    }
+    if (knob.current) knob.current.style.transform = `translate(${dx}px, ${dy}px)`
+  }
+  const move = (e) => {
+    if (dragging.current !== e.pointerId) return
+    const r = e.currentTarget.getBoundingClientRect()
+    let dx = e.clientX - (r.left + r.width / 2)
+    let dy = e.clientY - (r.top + r.height / 2)
+    const m = Math.hypot(dx, dy)
+    if (m > 44) {
+      dx = (dx / m) * 44
+      dy = (dy / m) * 44
+    }
+    set(dx, dy)
+  }
+  return (
+    <div
+      aria-hidden="true"
+      onPointerDown={(e) => {
+        dragging.current = e.pointerId
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId)
+        } catch (_) {
+          // capture is a nicety; the drag still works without it
+        }
+        move(e)
+      }}
+      onPointerMove={move}
+      onPointerUp={() => ((dragging.current = null), set(0, 0))}
+      onPointerCancel={() => ((dragging.current = null), set(0, 0))}
+      className="absolute bottom-6 right-6 z-20 flex h-32 w-32 touch-none items-center justify-center rounded-full border border-flood/25 bg-navy/50 backdrop-blur"
+    >
+      <div ref={knob} className="h-12 w-12 rounded-full bg-flood/85 shadow-[0_6px_20px_rgba(0,0,0,0.4)]" />
+    </div>
+  )
+}
+
+function RideHUD({ drive, near, exitBtn, speedEl, onExit, onOpen, narrow }) {
+  const [touch, setTouch] = useState(false)
+  useEffect(() => {
+    setTouch(window.matchMedia('(pointer: coarse)').matches)
+  }, [])
+  const name = nearName(near)
+  return (
+    <>
+      <div className="absolute left-5 right-5 top-5 z-20 flex items-start justify-between gap-4 sm:left-8 sm:right-8 sm:top-7">
+        <div className="text-flood">
+          <p className="font-mono text-[11px] uppercase tracking-[0.2em]">Ride mode</p>
+          {!touch && (
+            <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.16em] text-flood/60">
+              W / ↑ throttle · S / ↓ brake · A D / ← → lane · Enter open · Esc exit
+            </p>
+          )}
+          <div className="mt-3 h-px w-40 bg-flood/20" aria-hidden="true">
+            <div ref={speedEl} className="h-px w-full origin-left scale-x-0 bg-volt" />
+          </div>
+        </div>
+        <button
+          ref={exitBtn}
+          type="button"
+          onClick={onExit}
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-paper px-5 text-sm font-semibold text-ink hover:bg-cream"
+        >
+          Exit ride <span aria-hidden="true">✕</span>
+        </button>
+      </div>
+
+      <div aria-live="polite" className="sr-only">
+        {name ? `${name} is nearby. Press Enter to open it.` : ''}
+      </div>
+      <div
+        className={`absolute bottom-6 left-1/2 z-20 -translate-x-1/2 transition-[opacity,transform] duration-500 ${name ? 'opacity-100' : 'pointer-events-none translate-y-2 opacity-0'} ${narrow ? 'bottom-44' : ''}`}
+        style={{ transitionTimingFunction: 'cubic-bezier(0.65, 0, 0.25, 1)' }}
+      >
+        <button
+          type="button"
+          tabIndex={name ? 0 : -1}
+          onClick={onOpen}
+          className="flex min-h-[48px] items-center gap-3 whitespace-nowrap rounded-full bg-paper py-2 pl-5 pr-2 text-ink shadow-[0_20px_60px_rgba(0,0,0,0.35)]"
+        >
+          <span className="font-display text-[22px] leading-none">{name}</span>
+          <span className="rounded-full bg-ink px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-paper">{touch ? 'Open' : 'Enter'}</span>
+        </button>
+      </div>
+      {touch && <Joystick drive={drive} />}
+    </>
+  )
+}
+
 export default function Journey() {
   const [plain] = usePlainView()
   const narrow = useNarrow()
@@ -120,14 +233,124 @@ export default function Journey() {
   const [active, setActive] = useState(0)
   const [live, setLive] = useState(false)
   const [noGL, setNoGL] = useState(false)
-  const drive = useRef({ target: 0, px: 0, py: 0, reduced: false, invalidate: null, onPose: null })
+  const drive = useRef({ target: 0, px: 0, py: 0, reduced: false, invalidate: null, onPose: null, ride: null })
+  const [ride, setRide] = useState(false)
+  const [near, setNear] = useState(null)
+  const savedY = useRef(0)
+  const exitBtn = useRef(null)
+  const rideOpener = useRef(null)
+  const speedEl = useRef(null)
+
+  const startRide = useCallback(() => {
+    savedY.current = window.scrollY
+    rideOpener.current = document.activeElement
+    drive.current.ride = {
+      on: true,
+      throttle: 0,
+      steer: 0,
+      onNear: (k) => {
+        setNear(k)
+        if (stage.current) stage.current.dataset.echo = k === 'echosafe' ? '1' : '0'
+      },
+      onSpeed: (f) => {
+        if (speedEl.current) speedEl.current.style.transform = `scaleX(${Math.abs(f)})`
+      },
+    }
+    setNear(null)
+    setRide(true)
+    document.documentElement.style.overflow = 'hidden'
+    if (drive.current.invalidate) drive.current.invalidate()
+  }, [])
+
+  const endRide = useCallback((then) => {
+    const R = drive.current.ride
+    if (R) R.on = false
+    setRide(false)
+    setNear(null)
+    document.documentElement.style.overflow = ''
+    window.scrollTo(0, savedY.current)
+    if (drive.current.invalidate) drive.current.invalidate()
+    if (typeof then === 'string') {
+      requestAnimationFrame(() => {
+        const el = document.querySelector(then)
+        if (el) el.scrollIntoView({ behavior: 'auto' })
+      })
+    } else if (rideOpener.current && rideOpener.current.focus) {
+      rideOpener.current.focus({ preventScroll: true })
+    }
+  }, [])
+
+  // open whatever is nearby: a pit sign opens its case study, any other stop takes you to its section
+  const openNear = useCallback(
+    (e) => {
+      if (!near) return
+      if (near.startsWith('pit:')) {
+        const R = drive.current.ride
+        if (R) R.throttle = 0
+        openCase(near.slice(4), e && e.clientX ? e.clientX : null, e && e.clientY ? e.clientY : null)
+        return
+      }
+      const s = STOPS.find((x) => x.id === near)
+      if (s) endRide(s.href)
+    },
+    [near, endRide]
+  )
+
+  // keyboard while riding (ignored while a case study is open)
+  useEffect(() => {
+    if (!ride) return undefined
+    exitBtn.current && exitBtn.current.focus({ preventScroll: true })
+    const held = new Set()
+    const apply = () => {
+      const R = drive.current.ride
+      if (!R) return
+      const up = held.has('w') || held.has('arrowup')
+      const down = held.has('s') || held.has('arrowdown')
+      const left = held.has('a') || held.has('arrowleft')
+      const right = held.has('d') || held.has('arrowright')
+      R.throttle = (up ? 1 : 0) - (down ? 1 : 0)
+      R.steer = (right ? 1 : 0) - (left ? 1 : 0)
+    }
+    const keys = ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright']
+    const down = (e) => {
+      if (document.querySelector('[role=dialog]')) return
+      const k = e.key.toLowerCase()
+      if (keys.includes(k)) {
+        e.preventDefault()
+        held.add(k)
+        apply()
+      } else if (k === 'escape') {
+        endRide()
+      } else if (k === 'enter' && document.activeElement === exitBtn.current) {
+        // Enter on the focused Exit button still means "open the stop" while riding
+        e.preventDefault()
+        openNear()
+      }
+    }
+    const up = (e) => {
+      held.delete(e.key.toLowerCase())
+      apply()
+    }
+    const blur = () => {
+      held.clear()
+      apply()
+    }
+    window.addEventListener('keydown', down)
+    window.addEventListener('keyup', up)
+    window.addEventListener('blur', blur)
+    return () => {
+      window.removeEventListener('keydown', down)
+      window.removeEventListener('keyup', up)
+      window.removeEventListener('blur', blur)
+    }
+  }, [ride, endRide, openNear])
 
   // what the camera (or, without a canvas, the scroll) is showing right now
   const onPose = useCallback((c) => {
     if (fill.current) fill.current.style.transform = `scaleX(${c / (N - 1)})`
     if (stage.current) {
       stage.current.dataset.over = c < 0.35 ? '1' : '0'
-      stage.current.dataset.echo = Math.abs(c - ECHO) < 0.3 ? '1' : '0'
+      stage.current.dataset.echo = Math.abs(c - ECHO) < 0.12 ? '1' : '0'
     }
     const a = Math.round(c)
     if (a !== activeRef.current) {
@@ -206,7 +429,7 @@ export default function Journey() {
 
   return (
     <>
-      <Hero />
+      <Hero onRide={live && !plain ? startRide : null} />
       {!plain && (
         <section
           id="journey"
@@ -215,19 +438,34 @@ export default function Journey() {
           className="relative"
           style={{ height: `calc(100svh - ${TOP + 16}px + ${(N - 1) * LEG_SVH}svh)` }}
         >
-          <div className="wrap sticky" style={{ top: TOP }}>
+          <div className={`wrap sticky ${ride ? 'z-[65]' : ''}`} style={{ top: TOP }}>
             <div
               ref={stage}
               data-over="1"
-              onPointerMove={onMove}
-              onPointerLeave={onLeave}
-              className="nrl-stage grain on-dark relative overflow-hidden rounded-[28px] bg-navy"
-              style={{ height: `calc(100svh - ${TOP + 16}px)` }}
+              data-ride={ride ? '1' : '0'}
+              onPointerMove={ride ? undefined : onMove}
+              onPointerLeave={ride ? undefined : onLeave}
+              className={`nrl-stage grain on-dark overflow-hidden bg-navy ${ride ? 'fixed inset-0 z-[65]' : 'relative rounded-[28px]'}`}
+              style={{ height: ride ? '100svh' : `calc(100svh - ${TOP + 16}px)` }}
+              role={ride ? 'region' : undefined}
+              aria-label={ride ? 'Ride mode' : undefined}
             >
               {live ? <StageCanvas drive={drive} narrow={narrow} labels={!narrow} /> : <Poster off={noGL} />}
 
+              {ride && <RideHUD drive={drive} near={near} exitBtn={exitBtn} speedEl={speedEl} onExit={() => endRide()} onOpen={openNear} narrow={narrow} />}
+
+              {live && !ride && (
+                <button
+                  type="button"
+                  onClick={startRide}
+                  className="absolute right-5 top-14 z-10 inline-flex min-h-[40px] items-center gap-2 rounded-full border border-flood/25 bg-navy/60 px-4 font-mono text-[11px] uppercase tracking-[0.16em] text-flood backdrop-blur hover:border-flood/60 sm:right-8 sm:top-16"
+                >
+                  Ride the site <span aria-hidden="true">→</span>
+                </button>
+              )}
+
               {/* road-line progress: one line, six stops */}
-              <nav aria-label="Tour stops" className="absolute left-5 right-5 top-5 z-10 sm:left-8 sm:right-8 sm:top-6">
+              <nav aria-label="Tour stops" hidden={ride} className="absolute left-5 right-5 top-5 z-10 sm:left-8 sm:right-8 sm:top-6">
                 <div className="relative h-6">
                   <div className="absolute inset-x-0 top-1/2 h-px bg-flood/20" />
                   <div ref={fill} className="absolute inset-x-0 top-1/2 h-px origin-left scale-x-0 bg-flood" />
@@ -249,7 +487,7 @@ export default function Journey() {
                 </div>
               </nav>
 
-              <ol className="contents">
+              <ol className={ride ? 'hidden' : 'contents'}>
                 {STOPS.map((s, i) => (
                   <StopCard key={s.id} s={s} i={i} active={active} />
                 ))}

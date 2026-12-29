@@ -99,9 +99,7 @@ export default function ProjectsSection() {
       <div className="wrap">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
-            <p className="kicker text-muted">
-              <span className="text-volt-ink">02</span> Selected work
-            </p>
+            <p className="kicker text-muted">Selected work</p>
             <h2 className="mt-3 font-display text-[clamp(2.75rem,6vw,5rem)] leading-[0.95] tracking-[-0.02em]">
               Boards, chips and models
             </h2>

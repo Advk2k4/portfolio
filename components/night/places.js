@@ -203,9 +203,15 @@ export function Tunnel({ position = [0, 0, 0], length = 4.6 }) {
     return g
   }, [length])
   const trim = useMemo(() => new THREE.TorusGeometry(2.05, 0.06, 8, 40, Math.PI), [])
+  // the extruded shell's inner faces point outward, so draw both sides (the camera goes inside)
+  const shell = useMemo(() => {
+    const m = M.concrete.clone()
+    m.side = THREE.DoubleSide
+    return m
+  }, [M])
   return (
     <group position={position}>
-      <mesh geometry={geo} material={M.concrete} castShadow receiveShadow />
+      <mesh geometry={geo} material={shell} castShadow receiveShadow />
       {[-length / 2 - 0.02, length / 2 + 0.02].map((z) => (
         <mesh key={z} geometry={trim} material={M.gold} position={[0, 1.8, z]} />
       ))}
@@ -230,9 +236,13 @@ export function Floodlight({ position, aim }) {
 }
 
 // ---------------------------------------------------------------- 4. the garage and the bike
-export function Garage({ position = [0, 0, 0] }) {
+export function Garage({ position = [0, 0, 0], fx }) {
   const M = mats()
   const bike = useMemo(() => makeBike(), [])
+  // the parked bike leaves the garage while you ride it
+  useFrame(() => {
+    if (fx) bike.visible = !fx.riding
+  })
   const peg = useMemo(
     () =>
       canvasTexture(256, 128, (g, w, h) => {
@@ -295,6 +305,23 @@ export function Cafe({ position = [0, 0, 0], rotation = [0, 0, 0] }) {
       }),
     []
   )
+  const book = useMemo(
+    () =>
+      canvasTexture(340, 220, (g, w, h) => {
+        g.fillStyle = '#F4EEDF'
+        g.fillRect(0, 0, w, h)
+        g.fillStyle = 'rgba(0,0,0,0.12)'
+        g.fillRect(w / 2 - 1, 0, 2, h)
+        g.fillStyle = '#5C5A55'
+        g.font = 'italic 17px Georgia, serif'
+        g.fillText('[placeholder:', 24, 92)
+        g.fillText('a couplet you', 24, 116)
+        g.fillText('choose]', 24, 140)
+        g.fillStyle = 'rgba(17,17,20,0.25)'
+        for (let i = 0; i < 6; i++) g.fillRect(w / 2 + 22, 50 + i * 24, 110 - (i % 3) * 18, 3)
+      }),
+    []
+  )
   return (
     <group position={position} rotation={rotation}>
       {/* building with a warm window */}
@@ -315,7 +342,12 @@ export function Cafe({ position = [0, 0, 0], rotation = [0, 0, 0] }) {
         <Cyl p={[0, 0.78, 0]} args={[0.45, 0.45, 0.04, 28]} m={M.marble} />
         <Cyl p={[-0.12, 0.81, 0.05]} args={[0.11, 0.11, 0.015, 20]} m={M.paper} />
         <Cyl p={[-0.12, 0.86, 0.05]} args={[0.05, 0.045, 0.09, 14]} m={M.paper} />
-        <Box p={[0.16, 0.81, -0.06]} s={[0.26, 0.02, 0.2]} m={M.paper} r={[0, -0.3, 0]} />
+        {/* the open poetry book: the couplet stays a placeholder until Aadvik picks one */}
+        <mesh position={[0.16, 0.812, -0.06]} rotation={[-Math.PI / 2, 0, -0.3]}>
+          <planeGeometry args={[0.34, 0.22]} />
+          <meshStandardMaterial map={book} roughness={0.9} />
+        </mesh>
+        <Box p={[0.16, 0.802, -0.06]} s={[0.35, 0.014, 0.23]} m={M.leather} r={[0, -0.3, 0]} />
         <Glow p={[-0.12, 1.05, 0.05]} color="#FFFFFF" size={0.35} opacity={0.25} />
         {[-0.8, 0.8].map((x) => (
           <group key={x} position={[x, 0, 0]}>

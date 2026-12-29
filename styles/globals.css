@@ -241,7 +241,7 @@ button {
 }
 .cursor-dot[data-hover='true'] span {
   transform: scale(1.9);
-  background: rgba(213, 245, 66, 0.55);
+  background: rgba(47, 107, 255, 0.28);
 }
 .cursor-dot[data-down='true'] span {
   transform: scale(0.75);
