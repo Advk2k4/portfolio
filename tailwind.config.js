@@ -4,14 +4,15 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        paper: '#F5F1E8',
-        cream: '#EDE7DA',
-        ink: '#141414',
-        muted: '#5C574F',
-        night: '#0F1013',
-        signal: '#FF5B23',
-        cobalt: '#1F45F5',
-        lime: '#D5F542',
+        // Older section tokens, re-pointed at the Night Ride Lab palette until each section is rebuilt.
+        paper: '#F7F5EF',
+        cream: '#EEEAE0',
+        ink: '#111114',
+        muted: '#55524C',
+        night: '#0B1026',
+        signal: '#1D5EFF',
+        cobalt: '#1D5EFF',
+        lime: '#FFF3D6',
         // Night Ride Lab palette (components/night/palette.js)
         madrid: '#F7F5EF',
         shack: '#111114',
@@ -26,7 +27,7 @@ module.exports = {
         'gold-ink': '#88692F',
       },
       fontFamily: {
-        display: ['var(--font-display)', 'system-ui', 'sans-serif'],
+        display: ['var(--font-display)', 'Georgia', 'serif'],
         sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
         mono: ['var(--font-mono)', 'ui-monospace', 'monospace'],
       },

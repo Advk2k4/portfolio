@@ -31,7 +31,7 @@ export default function SkillsSection() {
         <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_20rem]">
           <div className="grid gap-4 sm:grid-cols-2">
             {skillGroups.map((g) => (
-              <div key={g.name} className="rounded-3xl border-2 border-ink bg-paper p-5">
+              <div key={g.name} className="rounded-3xl border border-ink/15 bg-paper p-5">
                 <h3 className="font-display text-xl font-bold">{g.name}</h3>
                 <ul className="mt-4 flex flex-wrap gap-2">
                   {g.skills.map((s) => {
@@ -44,7 +44,7 @@ export default function SkillsSection() {
                             type="button"
                             aria-pressed={on}
                             onClick={() => setPicked({ group: g.name, name: s.name })}
-                            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border-2 border-ink px-3 text-sm font-medium transition-[transform,background-color,color] duration-150 hover:-translate-y-0.5 ${
+                            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-ink/15 px-3 text-sm font-medium transition-[transform,background-color,color] duration-150 hover:-translate-y-0.5 ${
                               on ? 'bg-ink text-paper' : 'bg-paper hover:bg-cream'
                             }`}
                           >
@@ -52,7 +52,7 @@ export default function SkillsSection() {
                             {s.name}
                           </button>
                         ) : (
-                          <span className="inline-flex min-h-[44px] items-center rounded-full border-2 border-ink/25 px-3 text-sm text-ink/80">
+                          <span className="inline-flex min-h-[44px] items-center rounded-full border border-ink/15/25 px-3 text-sm text-ink/80">
                             {s.name}
                           </span>
                         )}
@@ -65,7 +65,7 @@ export default function SkillsSection() {
           </div>
 
           <aside className="lg:sticky lg:top-28 lg:self-start" aria-live="polite">
-            <div className="rounded-3xl border-2 border-ink bg-ink p-6 text-paper shadow-[6px_6px_0_#FF5B23] on-dark">
+            <div className="rounded-3xl border border-ink/15 bg-ink p-6 text-paper on-dark">
               <p className="kicker text-lime">Where I used it</p>
               <p className="mt-3 font-display text-3xl font-extrabold">{picked.name}</p>
               <ul className="mt-5 space-y-1">

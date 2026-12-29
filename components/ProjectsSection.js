@@ -9,7 +9,7 @@ function ProjectCard({ project, big }) {
   return (
     <article
       id={`p-${project.id}`}
-      className={`group flex scroll-mt-28 flex-col overflow-hidden rounded-[1.75rem] border-2 border-ink bg-paper transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_#141414] target:shadow-[6px_6px_0_#FF5B23] ${
+      className={`group flex scroll-mt-28 flex-col overflow-hidden rounded-[1.75rem] border border-ink/15 bg-paper transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 target:border-volt ${
         big ? 'lg:col-span-3' : 'lg:col-span-2'
       }`}
     >
@@ -25,11 +25,11 @@ function ProjectCard({ project, big }) {
             className={`transition-transform duration-500 ease-out group-hover:scale-[1.03] ${project.contain ? 'object-contain p-10' : 'object-cover'}`}
           />
         )}
-        <span className={`absolute left-4 top-4 rounded-full border-2 border-ink px-3 py-1 font-mono text-[11px] font-semibold ${cat.bg} ${cat.text}`}>
+        <span className={`absolute left-4 top-4 rounded-full border border-ink/15 px-3 py-1 font-mono text-[11px] font-semibold ${cat.bg} ${cat.text}`}>
           {cat.label}
         </span>
         {project.award && (
-          <span className="absolute bottom-4 left-4 rounded-full border-2 border-ink bg-lime px-3 py-1 font-mono text-[11px] font-semibold text-ink">
+          <span className="absolute bottom-4 left-4 rounded-full border border-ink/15 bg-lime px-3 py-1 font-mono text-[11px] font-semibold text-ink">
             🏆 {project.award}
           </span>
         )}
@@ -107,7 +107,7 @@ export default function ProjectsSection() {
                 type="button"
                 aria-pressed={filter === c.id}
                 onClick={() => setFilter(c.id)}
-                className={`inline-flex min-h-[44px] items-center gap-2 rounded-full border-2 border-ink px-4 text-sm font-semibold transition-[transform,background-color,color] duration-150 hover:-translate-y-0.5 ${
+                className={`inline-flex min-h-[44px] items-center gap-2 rounded-full border border-ink/15 px-4 text-sm font-semibold transition-[transform,background-color,color] duration-150 hover:-translate-y-0.5 ${
                   filter === c.id ? 'bg-ink text-paper' : 'bg-paper'
                 }`}
               >

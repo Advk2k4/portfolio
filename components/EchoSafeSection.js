@@ -2,8 +2,8 @@ import EchoSafeDemo from './EchoSafeDemo'
 
 const FACTS = [
   { value: '4', label: 'MEMS mics, one per quadrant' },
-  { value: '5', label: 'sound classes, on-device' },
-  { value: '91%', label: 'classification accuracy' },
+  { value: '97.6%', label: 'classifier accuracy on 1,059 labelled audio windows' },
+  { value: '~3 ms', label: 'forward pass on the ESP32-S3' },
   { value: '5', label: 'custom KiCad PCBs' },
 ]
 
@@ -21,7 +21,7 @@ const PIPELINE = [
   {
     step: '03',
     title: 'Decide',
-    body: 'A small neural network, running as hand-written C on the ESP32-S3, names it: horn, bell, siren, gunshot or background noise. If it isn’t confident, it stays quiet.',
+    body: 'A small CNN, running as hand-written C on the ESP32-S3 in about 3 ms, names it: horn, bell, siren, gunshot or background noise. If it isn’t confident, it stays quiet.',
   },
   {
     step: '04',
@@ -56,11 +56,9 @@ const TIMELINE = [
 export default function EchoSafeSection() {
   return (
     <section id="echosafe" className="on-dark relative overflow-hidden bg-night py-24 text-paper sm:py-32">
-      <div className="pointer-events-none absolute -right-40 top-24 h-[520px] w-[520px] rounded-full bg-signal/20 blur-[120px]" aria-hidden="true" />
-      <div className="pointer-events-none absolute bottom-24 -left-40 h-[420px] w-[420px] rounded-full bg-cobalt/25 blur-[120px]" aria-hidden="true" />
 
       <div className="wrap relative">
-        <p className="kicker text-lime">Featured project · Senior design capstone · Team lead</p>
+        <p className="kicker text-lime">Featured project · Group senior design capstone</p>
 
         <h2 translate="no" className="mt-6 font-display text-[clamp(3rem,9vw,7.5rem)] font-extrabold leading-[0.9] tracking-[-0.04em]">
           EchoSafe
@@ -83,17 +81,15 @@ export default function EchoSafeSection() {
               </p>
             </div>
             <div>
-              <h3 className="kicker text-white/50">What I owned</h3>
+              <h3 className="kicker text-white/50">My part</h3>
               <p className="mt-3 text-lg leading-relaxed text-white/85">
-                I led a senior design team at UMass Amherst. I owned the ML pipeline end to end, from
-                recording the dataset on the device to running the model on the chip, plus every
-                software-hardware integration: mics over I2S, haptic drivers over I2C, and the speaker
-                alerts. I also designed the directional alert system, and I’m the only member of the
-                team still developing the device.
+                EchoSafe was a group senior design capstone at UMass Amherst. My parts were the on-device
+                sound classifier, the KiCad PCB designs and the firmware. I’m the only member of the team
+                still developing it.
               </p>
             </div>
             <div>
-              <h3 className="kicker text-white/50">Checked with real users</h3>
+              <h3 className="kicker text-white/50">Validating the problem</h3>
               <p className="mt-3 text-lg leading-relaxed text-white/85">
                 Before building, I asked the hard-of-hearing community on r/hardofhearing whether this would
                 help. The post drew 4,000+ views and about 30 comments.
@@ -122,7 +118,7 @@ export default function EchoSafeSection() {
           {PIPELINE.map((p, i) => (
             <li key={p.step} className="group relative rounded-3xl border border-white/15 bg-white/[0.03] p-6 transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-lime/60">
               <div className="flex items-center justify-between">
-                <span className="font-mono text-sm text-signal">{p.step}</span>
+                <span className="font-mono text-sm text-volt-lit">{p.step}</span>
                 {i < PIPELINE.length - 1 && (
                   <span aria-hidden="true" className="hidden font-mono text-white/30 lg:inline">→</span>
                 )}

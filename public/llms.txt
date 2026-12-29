@@ -1,6 +1,6 @@
 # Aadvik Mishra
 
-> Aadvik Mishra is a computer engineer who graduated from the University of Massachusetts Amherst in May 2026 with a B.S. in Computer Engineering. He works across embedded firmware, custom PCB design, VLSI layout and software, including on-device machine learning on the ESP32-S3. He is open to full-time roles in embedded, firmware, hardware, VLSI or software engineering, and currently volunteers as an AI software developer at MatchingDonors.
+> Aadvik Mishra is a computer engineer who graduated from the University of Massachusetts Amherst in May 2026 with a B.S. in Computer Engineering. He works across embedded firmware, KiCad PCB design and bring-up, sensor integration, validation and testing, and on-device machine learning on the ESP32-S3. He is looking for entry-level roles in embedded systems, firmware, hardware, physical design, automation or applications engineering, and currently volunteers as an AI software developer at MatchingDonors.
 
 - Website: https://aadvik.vercel.app
 - Email: aadvikmishra7@gmail.com
@@ -8,13 +8,13 @@
 - GitHub: https://github.com/Advk2k4
 - Résumé (PDF): https://aadvik.vercel.app/AadvikMishra_Resume.pdf
 
-The homepage opens on an interactive 3D LED wall that draws pictures of his work (hardware, EchoSafe, silicon, software) next to his name. The content is in plain HTML sections below it.
+The homepage has his name and links first, then an optional 3D scroll tour of a small night world (a workbench, EchoSafe, a stadium tunnel, a garage, a cafe and project pit stops). Every stop is also plain HTML, and a "Plain view" switch turns the 3D off. The content is in plain HTML sections below it.
 
 Off the clock he rides a Royal Enfield Goan Classic 350 and supports Real Madrid.
 
 ## Featured project: EchoSafe
 
-- [EchoSafe](https://github.com/Advk2k4/echosafe): an ear-worn wearable that tells deaf and hard-of-hearing people what a sound was and which way it came from. A group senior design capstone at UMass Amherst (Spring 2026); Aadvik was team lead and owned the ML pipeline end to end plus every software-hardware integration, and designed the directional alert system. Four MEMS microphones feed an ESP32-S3 that classifies horns, bells, sirens, gunshots and background noise on the device (91% accuracy), uses arrival-time differences between the mics to find the direction, and buzzes a haptic motor on that side. Five custom KiCad PCBs were designed; the capstone board was fabricated, brought up and stress-tested. The idea was checked with the hard-of-hearing community on r/hardofhearing (4,000+ views, about 30 comments). Aadvik is the only team member still developing it.
+- [EchoSafe](https://github.com/Advk2k4/echosafe): an ear-worn wearable that tells deaf and hard-of-hearing people what a sound was and which way it came from. A group senior design capstone at UMass Amherst (Spring 2026). Aadvik's parts were the on-device sound classifier, the KiCad PCB designs and the firmware; he is the only team member still developing it. Four MEMS microphones feed an ESP32-S3 that classifies horns, bells, sirens, gunshots and background noise on the device with a small CNN (97.6% accuracy on 1,059 labelled audio windows, about 3 ms per forward pass), uses arrival-time differences between the mics to find the direction, and buzzes the haptic motor on that side. Five custom KiCad PCBs were designed; the capstone board was fabricated, brought up and stress-tested. The idea was checked with the hard-of-hearing community on r/hardofhearing (4,000+ views, about 30 comments).
 
 ## Other projects
 

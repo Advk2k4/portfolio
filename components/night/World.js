@@ -147,7 +147,7 @@ function Sky() {
 
 const LABELS = [
   { id: 'bench', n: '01', name: 'Workbench', meta: 'LAT 42.37 / LON -72.52', at: [-7.6, 3.6, -11.6] },
-  { id: 'echo', n: '02', name: 'EchoSafe', meta: 'UNVEILED IN STAGE 3', at: [-4.4, 2.3, -11.2] },
+  { id: 'echo', n: '02', name: 'EchoSafe', meta: 'SHAPE TBC', at: [-1.9, 2.2, -10.6] },
   { id: 'tunnel', n: '03', name: 'Tunnel', meta: 'FLOODLIGHTS ON', at: [13, 3.7, -4.8], left: true },
   { id: 'garage', n: '04', name: 'Garage', meta: 'SINGLE CYL / 350', at: [5, 3.6, -11.4] },
   { id: 'cafe', n: '05', name: 'Cafe', meta: 'LAT 19.22 / LON 72.98', at: [-16.2, 3.4, -2] },
@@ -156,7 +156,7 @@ const LABELS = [
 
 function Label({ n, name, meta, at, left }) {
   return (
-    <Html position={at} zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
+    <Html position={at} zIndexRange={[10, 0]} wrapperClass="w-label" style={{ pointerEvents: 'none' }}>
       <div className="relative -translate-x-px">
         <span className="absolute left-0 top-0 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-volt ring-2 ring-volt/30" />
         <span className={`absolute left-0 top-0 h-px w-8 bg-volt/80 ${left ? 'origin-left rotate-[215deg]' : 'origin-left -rotate-[35deg]'}`} />
@@ -170,7 +170,7 @@ function Label({ n, name, meta, at, left }) {
   )
 }
 
-function Scene({ labels }) {
+export function Scene({ labels }) {
   const M = mats()
   return (
     <>
@@ -198,7 +198,7 @@ function Scene({ labels }) {
       />
       <Island />
       <Workshop position={[-7.2, 0, -11.4]} />
-      <EchoSafeStand position={[-4.4, 0, -11.2]} />
+      <EchoSafeStand position={[-1.9, 0, -10.6]} />
       <Garage position={[5, 0, -11.6]} />
       <Tunnel position={[13, 0, -3]} />
       <Floodlight position={[16.8, 0, -7.6]} aim={[13, 0, -6]} />
@@ -211,7 +211,7 @@ function Scene({ labels }) {
         [-12, -12, 1.1],
         [-14.5, -11, 0.9],
         [-17.5, -9.5, 1.2],
-        [-1.2, -12.2, 0.8],
+        [0.4, -13.2, 0.8],
         [-6, -4.5, 0.9],
         [7.5, -4, 1],
         [2, -5, 0.7],

@@ -14,24 +14,27 @@ No test runner or linter is configured.
 
 ## Architecture
 
-**Next.js 15 Pages Router**, plain JavaScript, Tailwind CSS 3. One page (`pages/index.js`) renders every section in order with `id` anchors, in this order: `#home`, `#about`, `#echosafe`, `#projects`, `#experience`, `#skills`, `#contact`. Sections meet with sharp colour cuts (Aadvik tried gradient blends and prefers the hard edges). Project cards have their own anchors (`#p-<id>`), used by the skills explorer.
+**Next.js 15 Pages Router**, plain JavaScript, Tailwind CSS 3. One page (`pages/index.js`) renders every section in order with `id` anchors: `#home` (hero), `#journey` (the 3D scroll tour), `#work` (wraps `#echosafe` and `#projects`), `#experience`, `#skills`, `#about`, `#personal`, `#contact`. Project cards have their own anchors (`#p-<id>`), used by the skills explorer. The site is being rebuilt in stages as "The Night Ride Lab" (brief in PR #7); `pages/moodboard.js` is an internal noindex page that must be deleted before merging to `main`.
 
-Runtime dependencies: `next`, `react`, `react-dom`, `@vercel/speed-insights`, `three` (approved by Aadvik for the 3D hero; pinned, loaded only on demand). Everything else is CSS or plain canvas/SVG. Ask before adding any other package.
+Runtime dependencies: `next`, `react`, `react-dom`, `@vercel/speed-insights`, `three`, `@react-three/fiber`, `@react-three/drei`, `gsap` (all approved by Aadvik; pinned; three/R3F/GSAP load only on demand, never in first-load JS). Everything else is CSS or plain canvas/SVG. Ask before adding any other package.
 
 **Design system** (`tailwind.config.js`, `styles/globals.css`):
-- Colors: `paper` (cream base), `ink`, `muted`, `night` (dark band), `signal` (orange), `cobalt`, `lime`. No violet.
-- Fonts via `next/font/google` in `pages/_app.js`: Bricolage Grotesque (`font-display`), Geist (`font-sans`), Geist Mono (`font-mono`).
+- Colors (Night Ride Lab): `madrid` #F7F5EF page, `shack` #111114, `navy` #0B1026, `gold` #C6A15B (trim only, sparingly), `flood` #FFF3D6, `volt` #2F6BFF (Signal Blue, the only shouting colour; trails, scope trace, focus), `coral` #E8836B (cafe and sunset only), `bench` #1E5B4A. Text-safe shades: `volt-ink` #1D5EFF on light, `volt-lit` #4178FF on dark, `gold-ink` #88692F on light. Max two accents per screen; no purple gradients, tech-blue blobs or neon. The old tokens (`paper`, `ink`, `night`, `signal`, `cobalt`, `lime`...) are re-pointed at this palette until each section is rebuilt. `components/night/palette.js` has the WCAG `contrast()` helper.
+- Fonts via `next/font/google` in `pages/_app.js`: Instrument Serif (`font-display`, one weight; `.font-display` forces 400, never fake bold), Source Sans 3 (`font-sans`), Geist Mono (`font-mono`).
 - Shared classes: `.wrap` (page container), `.kicker`, `.btn` + `.btn-solid` / `.btn-outline`, `.chip`, `.link-draw`, `.enter` (hero entrance, stagger with `--d`).
 - Every animation must respect `prefers-reduced-motion` (handled globally in `globals.css`).
 
 **Components** (`components/`):
-- `Navigation`: fixed pill nav, IntersectionObserver active state, full-screen mobile menu.
-- `HeroMatrix`: the homepage hero. A dark rounded card with the name in huge type (the `h1`), the one-liner, CTAs and links, over a live 3D LED wall. The wall cycles through pictures (HI!, chip, EchoSafe waveform, network-on-chip, `</>`, motorcycle), each with a caption card that links into the page (`FRAMES` at the top of the file; keep the copy factual). Cursor pushes light through the blocks, drag tilts the wall, click sends a shockwave and skips ahead; scrolling away scatters the blocks. Reduced motion: one still picture, arrows still work. No WebGL: a flat CSS dot grid (`.led-dots`) and no caption.
-- `led/createMatrix.js` (dynamically imported, never SSR): three.js. One `InstancedBufferGeometry` of rounded boxes (one per cell, overscanned 1.3x so tilting never shows an edge) and a custom `ShaderMaterial`; each picture is drawn on a small canvas (one pixel per cell) and read by the vertex shader as a texture, with a sweeping wipe between pictures. Soft `UnrealBloomPass` glow. Pauses when off screen or the tab is hidden.
+- `Navigation`: fixed pill nav (Aadvik Mishra, Work, Experience, About, Personal, Contact, Plain view toggle, Resume), IntersectionObserver active state, full-screen mobile menu.
+- Plain view (`lib/usePlainView.js`): removes the 3D stage; remembered in localStorage and applied as `html.plain` before first paint by `pages/_document.js`.
+- `night/Journey.js`: the hero (name `h1`, one line, View projects + Resume) and the sticky rounded stage. GSAP ScrollTrigger maps scroll to a stop index; HTML stop cards and a road-line progress bar (buttons) follow it even without WebGL. Stops live in `lib/stops.js` (copy + camera poses).
+- `night/StageCanvas.js` (dynamic, never SSR): R3F canvas, on-demand frames, camera rig with heavy easing, dwell at each stop, lift between stops, view offset so the subject clears the card, subtle mouse parallax. Reduced motion snaps to stops.
+- `night/World.js` (`Scene`, place labels), `night/places.js` (Workshop, EchoSafeStand, Tunnel, Floodlight, Garage, Cafe, PitStops, scenery), `night/kit.js` (shared materials, glow sprites, canvas textures, `makeBike()` stylised retro bike with no badges).
+- `PersonalSection` (data in `lib/personal.js`): personal pit lane; the poetry couplet is a marked placeholder until Aadvik picks one.
 - `EchoSafeSection` + `EchoSafeDemo`: the featured capstone. The demo is an interactive illustration (pick a sound, click around the head, mics light up in arrival order, nearest motor buzzes; optional Web Audio synth).
 - `ProjectsSection` + `ProjectVisuals`: filterable card grid. `ProjectVisuals` draws a visual for every card (`route`, `spectrum`, `mesh`, `layout`, `thermo`, `eeg`, `digit`, `bias`, `walk`, `hand`, `ecg`, `mood`, `pins`, `queue`, `code`, `food`). Keep them deterministic (no `Math.random`).
 - `Cursor`: replaces the system cursor with one circle (never both) on fine pointers; grows over interactive elements, light outline inside `.on-dark` sections. Off under reduced motion.
-- `AboutSection` (intro, facts, stats strip; sits right after the hero), `ExperienceSection`, `SkillsSection` (skill explorer: click a skill to see where it was used), `ContactSection` (email shown once). The footer lives in `pages/index.js`.
+- `AboutSection` (intro, facts, stats strip; Stage 4 moves it into the tunnel), `ExperienceSection`, `SkillsSection` (skill explorer: click a skill to see where it was used), `ContactSection` (email shown once). The footer lives in `pages/index.js`.
 
 **SEO/GEO**: meta, Open Graph/Twitter tags and schema.org JSON-LD (`STRUCTURED_DATA`: Person, WebSite, featured projects) live in `pages/index.js`. `public/robots.txt`, `public/sitemap.xml` (bump `lastmod` on real content changes), `public/llms.txt` (plain-language summary for AI tools; keep it in sync with site content) and `public/og.png` (1200×630 link preview).
 
@@ -49,7 +52,10 @@ Runtime dependencies: `next`, `react`, `react-dom`, `@vercel/speed-insights`, `t
 
 - Every claim must be real. Never invent projects, metrics, employers or skills.
 - Aadvik graduated in May 2026; never call him a student.
-- Do not claim Docker, Linux, TCL, Perl, Verilog or Assembly.
-- EchoSafe is a group senior design capstone (Aadvik: team lead, ML pipeline, all software-hardware integration). It is ear-worn, not a wrist device.
-- EchoSafe accuracy on the site is 91% (Aadvik's call). Keep it consistent in `AboutSection.js` and `EchoSafeSection.js`.
+- Do not claim Docker, Linux, TCL, Perl, Verilog or Assembly expertise.
+- EchoSafe is a group senior design capstone, never a solo project. Do not call Aadvik team lead. His parts: the on-device sound classifier, the KiCad PCB designs and firmware; he is the only member still developing it. It is ear-worn, not a wrist device. Never claim testing on deaf or hard-of-hearing people or any safety certification.
+- EchoSafe numbers: CNN classifier 97.6% on 1,059 labelled audio windows, about 3 ms forward pass on an ESP32-S3. Keep them consistent across `lib/stops.js`, `AboutSection.js`, `EchoSafeSection.js`, `pages/index.js` and `public/llms.txt`.
+- Cadence Virtuoso layout is coursework/lab experience only. Security+ only as in progress, if at all. No GPA, visa/OPT status or phone number on the site. Call the internship company "WealthTech".
+- Real Madrid and Royal Enfield may be named only in About/Personal copy; no logos, crests, badges, player likenesses or official imagery anywhere (favicon and OG image included). The bike is a stylised retro motorcycle, never an exact replica.
+- Unverified numbers go in as `[CONFIRM: ...]` placeholders and must be listed for Aadvik.
 - No em dashes in site text.

@@ -3,17 +3,18 @@
 @tailwind utilities;
 
 :root {
-  --paper: #f5f1e8;
-  --ink: #141414;
-  --signal: #ff5b23;
-  --cobalt: #1f45f5;
-  --lime: #d5f542;
-  --night: #0f1013;
+  --paper: #f7f5ef;
+  --ink: #111114;
+  --signal: #1d5eff;
+  --cobalt: #2f6bff;
+  --lime: #fff3d6;
+  --night: #0b1026;
+  --volt: #2f6bff;
+  --volt-lit: #4178ff;
   color-scheme: light;
 }
 
 html {
-  scroll-behavior: smooth;
   scroll-padding-top: 5rem;
   -webkit-text-size-adjust: 100%;
 }
@@ -36,12 +37,18 @@ h4 {
 a,
 button {
   touch-action: manipulation;
-  -webkit-tap-highlight-color: rgba(31, 69, 245, 0.15);
+  -webkit-tap-highlight-color: rgba(47, 107, 255, 0.15);
 }
 
 ::selection {
-  background: var(--lime);
+  background: #cfdcff;
   color: var(--ink);
+}
+
+/* Instrument Serif ships one weight: never fake a bold */
+.font-display {
+  font-synthesis: none;
+  font-weight: 400 !important;
 }
 
 :focus-visible {
@@ -52,7 +59,7 @@ button {
 
 .on-dark :focus-visible,
 .on-dark:focus-visible {
-  outline-color: var(--lime);
+  outline-color: var(--volt-lit);
 }
 
 @layer components {
@@ -65,30 +72,30 @@ button {
   }
 
   /* One button family: solid + outline, both step on hover and press on click */
+  /* One button family. Calm: no bounce, a slow lean on hover. */
   .btn {
     @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold;
-    transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease,
-      box-shadow 0.18s ease;
+    transition: transform 0.35s cubic-bezier(0.65, 0, 0.25, 1), background-color 0.25s ease, color 0.25s ease,
+      border-color 0.25s ease;
     touch-action: manipulation;
   }
   .btn:hover {
-    transform: translateY(-2px);
+    transform: translateY(-1px);
   }
   .btn:active {
-    transform: translateY(1px) scale(0.98);
+    transform: translateY(1px);
   }
   .btn-solid {
     @apply bg-ink text-paper;
-    box-shadow: 4px 4px 0 var(--signal);
   }
   .btn-solid:hover {
-    box-shadow: 6px 6px 0 var(--signal);
+    background: #26262c;
   }
   .btn-outline {
-    @apply border-2 border-ink bg-transparent text-ink;
+    @apply border border-ink/30 bg-transparent text-ink;
   }
   .btn-outline:hover {
-    @apply bg-ink text-paper;
+    @apply border-ink;
   }
 
   .chip {
@@ -293,13 +300,6 @@ button {
   }
 }
 
-/* Hero: the flat LED dot grid shown before (or instead of) the 3D wall */
-.led-dots {
-  background-color: #0f1013;
-  background-image: radial-gradient(circle at center, #24262c 0 4.5px, transparent 5px);
-  background-size: 15px 15px;
-}
-
 /* Night Ride Lab: subtle film grain over dark stages (never over text panels) */
 .grain::after {
   content: '';
@@ -328,4 +328,12 @@ button {
 .stamp-gold {
   color: #88692f;
   transform: rotate(3deg);
+}
+
+/* Night Ride Lab stage: place labels only show in the overview shot */
+.nrl-stage .w-label {
+  transition: opacity 0.6s cubic-bezier(0.65, 0, 0.25, 1);
+}
+.nrl-stage[data-over='0'] .w-label {
+  opacity: 0;
 }

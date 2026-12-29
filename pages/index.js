@@ -1,6 +1,7 @@
 import Head from 'next/head'
 import Navigation from '../components/Navigation'
-import HeroMatrix from '../components/HeroMatrix'
+import Journey from '../components/night/Journey'
+import PersonalSection from '../components/PersonalSection'
 import AboutSection from '../components/AboutSection'
 import EchoSafeSection from '../components/EchoSafeSection'
 import ProjectsSection from '../components/ProjectsSection'
@@ -9,9 +10,9 @@ import SkillsSection from '../components/SkillsSection'
 import ContactSection from '../components/ContactSection'
 import Cursor from '../components/Cursor'
 
-const TITLE = 'Aadvik Mishra · Computer Engineer'
+const TITLE = 'Aadvik Mishra · Embedded and Computer Engineer'
 const DESCRIPTION =
-  'Computer engineer (UMass Amherst ’26) who designs PCBs, writes firmware and trains on-device ML. Creator of EchoSafe, an ear-worn sound-alert wearable for deaf and hard-of-hearing users.'
+  'Embedded and computer engineer (UMass Amherst ’26): firmware, KiCad PCB design and bring-up, sensor integration and on-device ML. Worked on EchoSafe, an ear-worn sound-alert wearable for deaf and hard-of-hearing users.'
 const URL = 'https://aadvik.vercel.app'
 const OG_IMAGE = `${URL}/og.png`
 
@@ -63,7 +64,7 @@ const STRUCTURED_DATA = {
       name: 'EchoSafe',
       url: 'https://github.com/Advk2k4/echosafe',
       description:
-        'An ear-worn wearable that tells deaf and hard-of-hearing people what a sound was and which way it came from, using on-device sound classification on an ESP32-S3 and directional haptic alerts. Group senior design capstone; Aadvik Mishra was team lead.',
+        'An ear-worn wearable that tells deaf and hard-of-hearing people what a sound was and which way it came from, using on-device sound classification on an ESP32-S3 and directional haptic alerts. Group senior design capstone; Aadvik Mishra built the on-device sound classifier (97.6% on 1,059 labelled audio windows, about 3 ms per forward pass), the KiCad PCB designs and the firmware.',
       creator: { '@id': `${URL}/#person` },
     },
     {
@@ -128,18 +129,21 @@ export default function Home() {
       <Cursor />
       <Navigation />
       <main id="main">
-        <HeroMatrix />
-        <AboutSection />
-        <EchoSafeSection />
-        <ProjectsSection />
+        <Journey />
+        <div id="work">
+          <EchoSafeSection />
+          <ProjectsSection />
+        </div>
         <ExperienceSection />
         <SkillsSection />
+        <AboutSection />
+        <PersonalSection />
         <ContactSection />
       </main>
       <footer className="on-dark bg-ink py-8 text-paper">
         <div className="wrap flex flex-wrap items-center justify-between gap-4 font-mono text-xs text-paper/60">
           <p>© 2026 Aadvik Mishra · aadvik.vercel.app</p>
-          <a href="#home" className="inline-flex min-h-[44px] items-center hover:text-lime">
+          <a href="#home" className="inline-flex min-h-[44px] items-center hover:text-paper">
             Back to top ↑
           </a>
         </div>
