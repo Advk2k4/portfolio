@@ -12,7 +12,7 @@ const mono = Geist_Mono({ subsets: ['latin'], variable: '--font-mono', display: 
 
 export default function App({ Component, pageProps }) {
   return (
-    <div className={`${display.variable} ${sans.variable} ${mono.variable} font-sans`}>
+    <div id="app-root" className={`${display.variable} ${sans.variable} ${mono.variable} font-sans`}>
       <Component {...pageProps} />
       {process.env.NEXT_PUBLIC_ON_VERCEL && <SpeedInsights />}
     </div>
