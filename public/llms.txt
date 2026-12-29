@@ -8,7 +8,7 @@
 - GitHub: https://github.com/Advk2k4
 - Résumé (PDF): https://aadvik.vercel.app/AadvikMishra_Resume.pdf
 
-The homepage opens on "Aadvik's Ride", a small 3D island you can ride a motorcycle around: a pad for each featured project, a post for each role, a playable EchoSafe demo, skills, a football pitch and a contact corner. The same content is in plain HTML sections below it.
+The homepage opens on an interactive 3D LED wall that draws pictures of his work (hardware, EchoSafe, silicon, software) next to his name. The content is in plain HTML sections below it.
 
 Off the clock he rides a Royal Enfield Goan Classic 350 and supports Real Madrid.
 

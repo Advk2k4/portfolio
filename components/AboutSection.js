@@ -1,3 +1,5 @@
+import Image from 'next/image'
+
 const STATS = [
   { value: '91%', label: 'accuracy of the sound classifier running on EchoSafe' },
   { value: '5', label: 'custom KiCad PCBs designed for EchoSafe' },
@@ -45,7 +47,22 @@ export default function AboutSection() {
             </div>
           </div>
 
-          <dl className="self-end rounded-[1.75rem] border-2 border-ink bg-paper">
+          <div className="flex flex-col gap-8">
+          <div className="sticker relative mx-auto aspect-square w-[min(78vw,320px)] lg:mx-0 lg:self-end">
+            <svg viewBox="0 0 200 200" className="ring-spin absolute inset-0 h-full w-full" aria-hidden="true">
+              <defs>
+                <path id="ring" d="M100,100 m-88,0 a88,88 0 1,1 176,0 a88,88 0 1,1 -176,0" />
+              </defs>
+              <circle cx="100" cy="100" r="99" fill="#D5F542" stroke="#141414" strokeWidth="2" />
+              <text className="font-mono" fontSize="10.5" letterSpacing="2.4" fill="#141414">
+                <textPath href="#ring">EMBEDDED · FIRMWARE · HARDWARE · VLSI · MACHINE LEARNING · SOFTWARE ·</textPath>
+              </text>
+            </svg>
+            <div className="absolute inset-[13%] overflow-hidden rounded-full border-2 border-ink bg-cream">
+              <Image src="/Aadvik.jpeg" alt="Portrait of Aadvik Mishra" fill sizes="(max-width: 768px) 60vw, 240px" className="object-cover" />
+            </div>
+          </div>
+          <dl className="rounded-[1.75rem] border-2 border-ink bg-paper">
             {FACTS.map((f, i) => (
               <div key={f.label} className={`grid gap-1 p-5 sm:grid-cols-[8rem_1fr] sm:gap-4 ${i ? 'border-t-2 border-ink' : ''}`}>
                 <dt className="font-mono text-xs uppercase tracking-[0.14em] text-muted">{f.label}</dt>
@@ -53,6 +70,7 @@ export default function AboutSection() {
               </div>
             ))}
           </dl>
+          </div>
         </div>
 
         <dl className="mt-16 grid grid-cols-2 gap-x-6 gap-y-8 border-t-2 border-ink/10 pt-10 lg:grid-cols-4">

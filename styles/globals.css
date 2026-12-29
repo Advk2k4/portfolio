@@ -279,16 +279,6 @@ button {
   transform: rotate(120deg);
 }
 
-/* While someone rides the hero world, the nav steps out of the way */
-body > #__next header,
-#app-root header {
-  transition: transform 0.35s ease, opacity 0.35s ease;
-}
-html[data-riding] #app-root header {
-  transform: translateY(-130%);
-  opacity: 0;
-  pointer-events: none;
-}
 
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -301,4 +291,11 @@ html[data-riding] #app-root header {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Hero: the flat LED dot grid shown before (or instead of) the 3D wall */
+.led-dots {
+  background-color: #0f1013;
+  background-image: radial-gradient(circle at center, #24262c 0 4.5px, transparent 5px);
+  background-size: 15px 15px;
 }
