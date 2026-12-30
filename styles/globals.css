@@ -354,41 +354,91 @@ button {
 html.plain .hero-stage {
   display: none;
 }
-/* the engine label: a dot, a hairline leader, a readable pill (poster positions; the live scene
-   overrides left/top in px every frame) */
+/* idle motion (desktop only): a slow drift, mouse parallax via --px/--py, a faint headlamp flicker */
+.hero-parallax {
+  transform: translate3d(var(--px, 0px), var(--py, 0px), 0) scale(1.03);
+  transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hero-flicker {
+  left: var(--t-lamp-l);
+  top: var(--t-lamp-t);
+  width: 22%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, rgba(255, 243, 214, 0.22), rgba(255, 243, 214, 0) 70%);
+  mix-blend-mode: screen;
+  opacity: 0;
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .hero-drift {
+    animation: hero-drift 28s ease-in-out infinite alternate;
+  }
+  .hero-flicker {
+    width: 12%;
+    animation: hero-flicker 7s steps(1) infinite;
+  }
+}
+@keyframes hero-drift {
+  from {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.025) translate3d(-0.6%, -0.3%, 0);
+  }
+}
+/* about one percent of brightness, irregular, never a strobe */
+@keyframes hero-flicker {
+  0%, 100% { opacity: 0.5; }
+  13% { opacity: 0.44; }
+  14% { opacity: 0.52; }
+  41% { opacity: 0.47; }
+  42% { opacity: 0.53; }
+  77% { opacity: 0.45; }
+  78% { opacity: 0.5; }
+}
+
+/* the engine label: a dot, a hairline leader, a readable pill */
 .hero-label {
-  left: var(--lt-l);
-  top: var(--lt-t);
+  left: var(--t-engine-l);
+  top: var(--t-engine-t);
 }
 .hero-leader {
-  width: 150px;
-  transform: rotate(-76deg);
+  width: var(--leader-t, 120px);
+  transform: rotate(var(--angle-t, 55deg));
 }
 .hero-pill {
-  left: 26px;
-  top: -146px;
-  transform: translate(-50%, -100%);
+  left: var(--pill-x-t, 69px);
+  top: var(--pill-y-t, 98px);
+  transform: translate(-50%, 0);
 }
 @media (min-width: 768px) {
   .hero-label {
-    left: var(--lm-l);
-    top: var(--lm-t);
+    left: var(--m-engine-l);
+    top: var(--m-engine-t);
+  }
+  .hero-flicker {
+    left: var(--m-lamp-l);
+    top: var(--m-lamp-t);
   }
   .hero-leader {
-    width: 198px;
-    transform: rotate(-40.9deg);
+    width: 210px;
+    transform: rotate(-48deg);
   }
   .hero-pill {
-    left: 146px;
-    top: -130px;
+    left: 140px;
+    top: -156px;
     transform: translateY(-100%);
   }
 }
-
 @media (min-width: 1024px) {
   .hero-label {
-    left: var(--lw-l);
-    top: var(--lw-t);
+    left: var(--w-engine-l);
+    top: var(--w-engine-t);
+  }
+  .hero-flicker {
+    left: var(--w-lamp-l);
+    top: var(--w-lamp-t);
   }
 }
 
