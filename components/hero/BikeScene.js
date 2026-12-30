@@ -113,8 +113,27 @@ function Bike({ hot, setHot, onPick }) {
       const part = n.name.split('__')[0]
       n.updateWorldMatrix(true, false) // a mesh with two materials sits in a scaled group
       const material = n.material.clone()
-      const lens = /_lens$/.test(material.name)
+      const lens = /_lens$|^badge_gold$/.test(material.name)
+      const decal = /^decal_/.test(material.name) // lettering and tank pattern, a hair above the paint
+      if (decal) {
+        material.depthWrite = false
+        material.polygonOffset = true
+        material.polygonOffsetFactor = -2
+        material.polygonOffsetUnits = -2
+        material.map.anisotropy = 8
+      }
       if (part === 'engine' && material.name === 'cast_black') material.roughness = 0.8 // fin tops must not mirror the sky
+      if (material.name === 'badge_gold') {
+        // pure metal would only mirror the dark road here, so let it keep more of its own colour
+        material.metalness = 0.55
+        material.roughness = 0.38
+        material.emissive = new THREE.Color('#E0A630')
+        material.emissiveIntensity = 0.26
+      }
+      if (material.name === 'decal_lettering') {
+        material.metalness = 0
+        material.color.setRGB(1.9, 1.6, 1.1)
+      }
       if (material.name === 'fin_edge') {
         // machined edges that only catch the light, so the fin stack stays dark at sunset
         material.color.multiplyScalar(0.3)
@@ -125,7 +144,7 @@ function Bike({ hot, setHot, onPick }) {
         material.emissive = new THREE.Color('#2F6BFF')
         material.emissiveIntensity = 0
       }
-      out.push({ part, stop: PART_STOP[part], node: n, material, lens })
+      out.push({ part, stop: PART_STOP[part], node: n, material, lens, decal })
     })
     return out
   }, [nodes])
@@ -144,7 +163,7 @@ function Bike({ hot, setHot, onPick }) {
       material={m.material}
       matrix={m.node.matrixWorld}
       matrixAutoUpdate={false}
-      castShadow
+      castShadow={!m.decal}
       receiveShadow
       onPointerOver={m.stop ? (e) => { e.stopPropagation(); setHot(m.stop) } : undefined}
       onPointerOut={m.stop ? () => setHot(null) : undefined}

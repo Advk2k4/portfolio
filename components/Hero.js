@@ -1,6 +1,6 @@
 // The hero: editorial type first, then the stage, where the bike is the menu. The stage starts as a
-// still (rendered in Blender from tools/blender, modelled from photos of the real bike, no badges or
-// lettering), so text and buttons never wait on 3D. On desktop the live scene then fades in over the
+// still (rendered in Blender from tools/blender, modelled from photos of the real bike),
+// so text and buttons never wait on 3D. On desktop the live scene then fades in over the
 // same picture; phones, reduced motion and save-data load it only when asked. Each part of the bike
 // opens a card about one section. The menu row under the stage does the same without 3D, and all of
 // it repeats content that is on the page, so plain view can remove the stage.

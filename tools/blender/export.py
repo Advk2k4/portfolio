@@ -57,6 +57,6 @@ for name, objs in groups.items():
     objs[0].data.calc_loop_triangles()
     tris += len(objs[0].data.loop_triangles)
 
-bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_apply=True, export_texcoords=False, export_yup=True)
+bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_apply=True, export_texcoords=True, export_yup=True)
 print("MESHES", len(groups), "TRIS", tris, "KB", os.path.getsize(out) // 1024)
 print("PARTS", sorted({n.split("__")[0] for n in groups}))

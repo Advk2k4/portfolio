@@ -3,18 +3,21 @@
 Every major shape starts as an outline traced from the side photo (in photo pixels), then gets its
 width from the other two photos: the tank, seat and headlamp nacelle are lofted through shaped
 cross-sections, mudguards are swept shells, covers are crowned plates, pipes and bars are bent tubes.
-Stylised, not a replica: no badges, emblems, script, number plate or lettering anywhere.
+The gold tank badge, the side-panel lettering and the grey maze pattern copy Aadvik's own bike, at
+Aadvik's request; the last two are decals drawn by tools/blender/art/make.py. No number plate.
 
 Units are metres. +X is forward, +Z is up, +Y is the bike's left. The ground is z = 0.
 Run through tools/blender/render.py (needs the `bpy` module; not part of the website build).
 """
 
 import math
+import os
 
 import bpy
 import bmesh  # noqa: E402  (available once bpy is imported)
 import numpy as np
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 
 # ---------------------------------------------------------------- materials
 
@@ -54,11 +57,28 @@ def material(name, base, rough=0.5, metal=0.0, coat=0.0, emit=None, strength=0.0
     return m
 
 
+def decal_material(name, image, rough, metal):
+    """A picture with a clear background, laid over the paint."""
+    if name in _MATS:
+        return _MATS[name]
+    m = material(name, (1, 1, 1), rough=rough, metal=metal)
+    nt = m.node_tree
+    t = nt.nodes.new("ShaderNodeTexImage")
+    t.image = bpy.data.images.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "art", image))
+    p = nt.nodes["Principled BSDF"]
+    nt.links.new(t.outputs["Color"], p.inputs["Base Color"])
+    nt.links.new(t.outputs["Alpha"], p.inputs["Alpha"])
+    return m
+
+
 def mats():
     lin = lambda h: tuple(((int(h[i : i + 2], 16) / 255) ** 2.2) for i in (0, 2, 4))  # noqa: E731
     return {
         "paint": material("matte_black", lin("1B1C1F"), rough=0.42, coat=0.12),
-        "graphic": material("graphic_black", lin("0C0C0E"), rough=0.6),
+        "pattern": decal_material("decal_pattern", "pattern.png", 0.5, 0.0),
+        "lettering": decal_material("decal_lettering", "lettering.png", 0.42, 0.35),
+        "gold": material("badge_gold", lin("DBBB66"), rough=0.26, metal=1.0),
+        "badge_dark": material("badge_dark", lin("15110A"), rough=0.5),
         "frame": material("satin_black", lin("18191B"), rough=0.4, metal=0.3),
         "pipe": material("exhaust_black", lin("161719"), rough=0.38, metal=0.4),
         "steel": material("grey_steel", lin("55585D"), rough=0.42, metal=0.8),
@@ -290,6 +310,90 @@ def plate(name, outline, y0, y1, mat, edge=0.008, crown=0.0, n=72, s=1, dense=Tr
         rings.append((c + (inner - c) * r, y1 + crown * (1 - r * r)))
     verts = [(p[0], s * y, p[1]) for pts, y in rings for p in pts]
     return make(name, verts, grid_faces(len(rings), n, wrap=True), mat, weld=1e-6)
+
+
+PATTERN_BOX = (480, 335, 945, 580)  # what the decal images cover, in photo pixels
+LETTER_BOX = (508, 482, 594, 520)
+
+
+def surface(obj):
+    return BVHTree.FromPolygons([v.co for v in obj.data.vertices], [tuple(p.vertices) for p in obj.data.polygons])
+
+
+def decal(name, obj, box, area, s, mat, step=2.0, lift=0.0006, read=False):
+    """Lay part of a decal image (area, photo pixels) on the side of an object. `read` keeps lettering
+    the right way round on the left side; patterns are simply mirrored."""
+    tree = surface(obj)
+    x0, y0, x1, y1 = area
+    nx, ny = int((x1 - x0) / step) + 1, int((y1 - y0) / step) + 1
+    verts, uvs, idx = [], [], {}
+    for j in range(ny):
+        for i in range(nx):
+            px, py = x0 + (x1 - x0) * i / (nx - 1), y0 + (y1 - y0) * j / (ny - 1)
+            hit, nor, _, _ = tree.ray_cast(P(px, py, s * 0.5), Vector((0, -s, 0)))
+            if hit is None or abs(nor.y) < 0.12:
+                continue
+            idx[i, j] = len(verts)
+            verts.append(hit + (nor if nor.y * s > 0 else -nor) * lift)
+            u = (px - box[0]) / (box[2] - box[0])
+            if read and s > 0:
+                u = (x0 + x1 - px - box[0]) / (box[2] - box[0])
+            uvs.append((u, 1 - (py - box[1]) / (box[3] - box[1])))
+    faces = []
+    for j in range(ny - 1):
+        for i in range(nx - 1):
+            q = [(i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j)]
+            if all(k in idx for k in q):
+                f = [idx[k] for k in q]
+                faces.append(f[::-1] if s > 0 else f)
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], faces)
+    layer = me.uv_layers.new(name="UVMap")
+    for loop in me.loops:
+        layer.data[loop.index].uv = uvs[loop.vertex_index]
+    o = bpy.data.objects.new(name, me)
+    link(o, mat, smooth=False)
+    me.shade_smooth()
+    return o
+
+
+def badge(obj, px, py, s, M, r=21.4 / PX):
+    """The round gold tank badge: a rim, an eight-point star and the RE monogram, curved to the tank.
+    Built flat (x across, y up, z out), then laid on the surface."""
+    tree = surface(obj)
+    made = [lathe("badge_back", [(0.0, r * 0.97), (0.0012, r * 0.97), (0.0012, r * 0.5), (0.0012, 0.0)], M["badge_dark"], segs=64, direction=(0, 0, 1))]
+    made.append(lathe("badge_rim", [(0.0, r), (0.0026, r), (0.0036, r * 0.97), (0.0038, r * 0.92), (0.0034, r * 0.86), (0.001, r * 0.84)], M["gold"], segs=72, direction=(0, 0, 1)))
+    made.append(lathe("badge_ring", [(0.001, r * 0.55), (0.0028, r * 0.54), (0.0028, r * 0.515), (0.001, r * 0.5)], M["gold"], segs=56, direction=(0, 0, 1)))
+    for k in range(8):  # rays: wide at the ring, narrow at the rim, with a raised spine
+        a = k * math.pi / 4
+        c, t = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
+        z = Vector((0, 0, 1))
+        a0, a1 = c * r * 0.5, c * r * 0.87
+        v = [a0 + t * r * 0.2 + z * 0.001, a0 - t * r * 0.2 + z * 0.001, a1 - t * r * 0.035 + z * 0.001, a1 + t * r * 0.035 + z * 0.001, a0 + z * 0.0036, a1 + z * 0.0026]
+        made.append(make("badge_ray", v, [(0, 4, 5, 3), (4, 1, 2, 5), (0, 1, 4), (2, 3, 5)], M["gold"]))
+    w = r * 0.045
+    q = lambda *pts: [Vector((x * r, y * r, 0.0026)) for x, y in pts]  # noqa: E731
+    for line in (
+        q((-0.33, -0.29), (-0.33, 0.29)),
+        q((-0.37, 0.29), (-0.05, 0.29), (0.03, 0.15), (-0.05, 0.0), (-0.33, 0.0)),
+        q((-0.17, 0.0), (0.03, -0.29)),
+        q((0.14, -0.29), (0.14, 0.29)),
+        q((0.12, 0.29), (0.35, 0.29)),
+        q((0.14, 0.0), (0.31, 0.0)),
+        q((0.12, -0.29), (0.35, -0.29)),
+    ):
+        made.append(tube("badge_letter", line, w, M["gold"], bend=r * 0.12, segs=8))
+    at, n, _, _ = tree.ray_cast(P(px, py, s * 0.5), Vector((0, -s, 0)))
+    n = n if n.y * s > 0 else -n
+    across = Vector((-s, 0, 0))
+    across = (across - n * across.dot(n)).normalized()
+    up = n.cross(across)
+    for o in made:
+        for v in o.data.vertices:
+            p = at + across * v.co.x + up * v.co.y
+            hit, _, _, _ = tree.ray_cast(p + n * 0.05, -n)
+            v.co = (hit or p) + n * v.co.z
+    return made
 
 
 def slab(name, cx, cy, hx, hy, z0, z1, face, rim, corner=0.02, tilt=0.0, pivot=None):
@@ -574,12 +678,12 @@ def build(collection):
     # ---- tank: teardrop, widest near the front, flat underside; a quiet darker band low on each side
     part("tank")
     tank = Loft(TANK, TANK_PLAN, mid=0.36, up=2.15, lo=3.6)
-    band = lambda u, a: 0.1 < u < 0.9 and (a > 334 or a < 7 or 173 < a < 206)  # noqa: E731
-    tank.mesh("tank", [M["paint"], M["graphic"]], nu=88, na=90, band=band)
+    body = tank.mesh("tank", M["paint"], nu=88, na=90)
+    for s in (1, -1):
+        decal("tank_pattern", body, PATTERN_BOX, (698, 338, 930, 392), s, M["pattern"])
+        badge(body, 866, 330.5, s, M)
     for a in (-34, 214):  # the seam where the two halves meet
         tank.line("tank_seam", a, 0.03, 0.965, 0.0028, M["paint"])
-    for a in (12, 168):
-        tank.line("tank_pinline", a, 0.12, 0.88, 0.0012, M["steel"], grow=0.0002)
     cap, up_ = P(858, 277), Vector((-0.04, 0, 1)).normalized()
     lathe("filler_cap", [(-0.012, 0.04), (0.003, 0.04), (0.007, 0.036), (0.008, 0.024), (0.013, 0.022), (0.014, 0.0)], M["alloy"], segs=40, origin=cap, direction=up_)
 
@@ -598,12 +702,13 @@ def build(collection):
     # ---- side covers: the round air box and the shaped triangular panel, both sides
     part("sidebox")
     for s in (1, -1):
-        plate("airbox", oval(680, 465, 43, 60), 0.0, 0.13, M["paint"], edge=0.018, crown=0.006, s=s)
+        lid = plate("airbox", oval(680, 465, 43, 60), 0.0, 0.13, M["paint"], edge=0.018, crown=0.006, s=s)
+        decal("airbox_pattern", lid, PATTERN_BOX, (642, 410, 718, 520), s, M["pattern"])
         o = [P(680 + math.cos(a) * 40.5, 465 + math.sin(a) * 57.5, s * 0.1245) for a in np.linspace(0, 2 * math.pi, 49)]
         tube("airbox_bead", o, 0.0034, M["gloss"], bend=0.004, segs=6)
-        plate("side_panel", SIDE_PANEL, 0.03, 0.128, M["paint"], edge=0.02, crown=0.008, s=s)
-        inset = [(553 + (x - 553) * 0.66 + 6, 502 + (y - 502) * 0.62 + 6) for x, y in SIDE_PANEL]
-        plate("side_panel_graphic", inset, 0.12, 0.1355, M["graphic"], edge=0.002, crown=0.002, s=s)
+        cover = plate("side_panel", SIDE_PANEL, 0.03, 0.128, M["paint"], edge=0.02, crown=0.008, s=s)
+        decal("side_pattern", cover, PATTERN_BOX, (496, 516, 612, 566), s, M["pattern"])
+        decal("side_lettering", cover, LETTER_BOX, LETTER_BOX, s, M["lettering"], lift=0.0009, read=True)
         cylinder("panel_lock", P(599, 454, s * 0.12), P(599, 454, s * 0.1345), 0.0145, M["alloy"], segs=24, bevel=0.003)
         cylinder("panel_lock_core", P(599, 454, s * 0.134), P(599, 454, s * 0.1365), 0.006, M["black_metal"], segs=12)
 
