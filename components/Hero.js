@@ -1,31 +1,20 @@
-// The hero: editorial type first, then one photographic scene in the rounded stage. The scene is a
-// still, rendered offline in Blender from tools/blender (the bike is modelled from photos of the
-// real one, with no badges or lettering), and served by next/image as wide and tall crops. On desktop
-// it idles: a very slow drift, a little mouse parallax and a faint headlamp flicker, all CSS. Phones
-// and reduced motion get the still frame. Plain view removes the stage (html.plain hides it before
-// first paint).
+// The hero: editorial type first, then the stage, where the bike is the menu. The stage starts as a
+// still (rendered in Blender from tools/blender, modelled from photos of the real bike, no badges or
+// lettering), so text and buttons never wait on 3D. On desktop the live scene then fades in over the
+// same picture; phones, reduced motion and save-data load it only when asked. Each part of the bike
+// opens a card about one section. The menu row under the stage does the same without 3D, and all of
+// it repeats content that is on the page, so plain view can remove the stage.
 
+import dynamic from 'next/dynamic'
 import { getImageProps } from 'next/image'
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import posterWide from '../assets/hero-wide.jpg'
 import posterTall from '../assets/hero-tall.jpg'
+import usePlainView from '../lib/usePlainView'
+import StopPanel from './hero/StopPanel'
+import { STOPS } from './hero/stops'
 
-// Where the engine and the headlamp sit in each crop (percent of the stage), printed by
-// tools/blender/render.py. md crops the 2:1 render to 16:9 around its centre.
-const AT = {
-  tall: { engine: ['54.2%', '54.1%'], lamp: ['33.5%', '39.1%'] },
-  md: { engine: ['53.3%', '56.4%'], lamp: ['39.2%', '33.5%'] },
-  wide: { engine: ['52.9%', '56.4%'], lamp: ['40.4%', '33.5%'] },
-}
-
-function vars(key) {
-  const out = {}
-  for (const [bp, short] of [['tall', 't'], ['md', 'm'], ['wide', 'w']]) {
-    out[`--${short}-${key}-l`] = AT[bp][key][0]
-    out[`--${short}-${key}-t`] = AT[bp][key][1]
-  }
-  return out
-}
+const BikeScene = dynamic(() => import('./hero/BikeScene'), { ssr: false })
 
 function Poster() {
   const common = { alt: '', sizes: '(min-width: 1280px) 1216px, calc(100vw - 2rem)', quality: 82 }
@@ -39,61 +28,162 @@ function Poster() {
   )
 }
 
-function Stage() {
-  const stage = useRef(null)
+const media = (q) => window.matchMedia(q).matches
 
-  // Mouse parallax, desktop only: the scene leans a few pixels away from the pointer.
+function hasWebGL() {
+  try {
+    return Boolean(document.createElement('canvas').getContext('webgl2'))
+  } catch (e) {
+    return false
+  }
+}
+
+function Stage() {
+  const [plain] = usePlainView()
+  const [mode, setMode] = useState('poster') // poster, loading, live, or none (no WebGL)
+  const [still, setStill] = useState(false)
+  const [active, setActive] = useState(null)
+  const [hot, setHot] = useState(null)
+  const [running, setRunning] = useState(true)
+  const stage = useRef(null)
+  const panel = useRef(null)
+  const opener = useRef(null)
+  const labels = useRef([])
+
+  const load = useCallback(() => setMode((m) => (m !== 'poster' ? m : hasWebGL() ? 'loading' : 'none')), [])
+
   useEffect(() => {
-    const el = stage.current
-    if (!el) return undefined
-    const ok = window.matchMedia('(min-width: 1024px) and (pointer: fine) and (prefers-reduced-motion: no-preference)')
-    if (!ok.matches) return undefined
-    let raf = 0
-    const move = (e) => {
-      const r = el.getBoundingClientRect()
-      const x = (e.clientX - r.left) / r.width - 0.5
-      const y = (e.clientY - r.top) / r.height - 0.5
-      cancelAnimationFrame(raf)
-      raf = requestAnimationFrame(() => {
-        el.style.setProperty('--px', (-x * 14).toFixed(2) + 'px')
-        el.style.setProperty('--py', (-y * 8).toFixed(2) + 'px')
-      })
+    if (plain) {
+      setMode('poster')
+      setActive(null)
+      return undefined
     }
-    const leave = () => {
-      el.style.setProperty('--px', '0px')
-      el.style.setProperty('--py', '0px')
+    const calm = media('(prefers-reduced-motion: reduce)')
+    setStill(calm)
+    const saveData = navigator.connection && navigator.connection.saveData
+    if (calm || saveData || !media('(min-width: 1024px) and (pointer: fine)')) return undefined
+    let idle
+    const ric = window.requestIdleCallback
+    const start = () => {
+      idle = ric ? ric(load, { timeout: 2500 }) : setTimeout(load, 800)
     }
-    el.addEventListener('pointermove', move)
-    el.addEventListener('pointerleave', leave)
+    if (document.readyState === 'complete') start()
+    else window.addEventListener('load', start, { once: true })
     return () => {
-      cancelAnimationFrame(raf)
-      el.removeEventListener('pointermove', move)
-      el.removeEventListener('pointerleave', leave)
+      window.removeEventListener('load', start)
+      if (ric) window.cancelIdleCallback(idle)
+      else clearTimeout(idle)
+    }
+  }, [plain, load])
+
+  // draw only while the stage is on screen and the tab is visible
+  useEffect(() => {
+    if (!stage.current) return undefined
+    let on = true
+    const update = () => setRunning(on && document.visibilityState === 'visible')
+    const io = new IntersectionObserver(([e]) => {
+      on = e.isIntersecting
+      update()
+    })
+    io.observe(stage.current)
+    document.addEventListener('visibilitychange', update)
+    return () => {
+      io.disconnect()
+      document.removeEventListener('visibilitychange', update)
     }
   }, [])
 
+  const open = useCallback((id, from) => {
+    load()
+    if (from) opener.current = from
+    setHot(null)
+    setActive(id)
+  }, [load])
+
+  const close = useCallback(() => {
+    setActive(null)
+    if (opener.current) opener.current.focus({ preventScroll: true })
+    opener.current = null
+  }, [])
+
+  useEffect(() => {
+    if (!active) return undefined
+    if (panel.current) panel.current.focus({ preventScroll: true })
+    const key = (e) => {
+      if (e.key === 'Escape' && !document.querySelector('[aria-modal="true"]')) close()
+    }
+    window.addEventListener('keydown', key)
+    // below the picture on small screens: bring the card into view once the camera has arrived
+    const reveal = media('(min-width: 1024px)')
+      ? undefined
+      : setTimeout(() => panel.current && panel.current.scrollIntoView({ block: 'nearest' }), still ? 0 : 1300)
+    return () => {
+      window.removeEventListener('keydown', key)
+      clearTimeout(reveal)
+    }
+  }, [active, close, still])
+
+  const live = mode === 'live'
   return (
     <div className="hero-stage wrap">
-      <div
-        ref={stage}
-        role="img"
-        aria-label="A matte black retro single-cylinder motorcycle with white-wall tyres, parked on its side stand at the kerb of a coast road at dusk, headlamp on, street lamps along the sea wall."
-        className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-navy md:aspect-[16/9] lg:aspect-[2/1]"
-      >
-        <div className="hero-parallax absolute inset-0">
-          <div className="hero-drift absolute inset-0" style={{ ...vars('engine'), ...vars('lamp') }}>
-            <Poster />
-            <span aria-hidden="true" className="hero-flicker pointer-events-none absolute" />
-            {/* the one label: real, readable, pinned to the engine */}
-            <div aria-hidden="true" className="hero-label pointer-events-none absolute z-10">
-              <span className="absolute -left-[3px] -top-[3px] h-[6px] w-[6px] rounded-full bg-flood shadow-[0_0_0_3px_rgba(255,243,214,0.18)]" />
-              <span className="hero-leader absolute left-0 top-0 h-px origin-left bg-flood/55" />
-              <span className="hero-pill absolute whitespace-nowrap rounded-full border border-flood/20 bg-shack/75 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-flood backdrop-blur-sm">
-                Single cyl / 350
-              </span>
+      <div className="relative">
+        <div
+          ref={stage}
+          role="group"
+          aria-label="A matte black retro single-cylinder motorcycle with white-wall tyres, parked on a coast road at dusk. Its parts open the sections of this site; the buttons below do the same."
+          className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-navy md:aspect-[16/9] lg:aspect-[2/1]"
+        >
+          <Poster />
+          {mode !== 'poster' && mode !== 'none' && (
+            <div aria-hidden="true" data-live={live ? '' : undefined} className={`hero-live absolute inset-0 transition-opacity duration-1000 ${live ? 'opacity-100' : 'opacity-0'} ${hot ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'}`}>
+              <BikeScene active={active} hot={hot} setHot={setHot} onPick={(id) => open(id)} onReady={() => setMode('live')} still={still} running={running} labels={labels} />
+              {/* labels pinned to the parts; the button row below is the accessible version */}
+              <div className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${active ? 'opacity-0' : 'opacity-100'}`}>
+                {STOPS.map((s, i) => (
+                  <div key={s.id} ref={(el) => { labels.current[i] = el }} className="absolute left-0 top-0" style={{ visibility: 'hidden' }}>
+                    <button
+                      type="button"
+                      tabIndex={-1}
+                      onClick={() => open(s.id)}
+                      onPointerEnter={() => setHot(s.id)}
+                      onPointerLeave={() => setHot(null)}
+                      className={`hero-tag hero-tag-${s.id} ${active ? '' : 'pointer-events-auto'} ${hot === s.id ? 'is-hot' : ''}`}
+                    >
+                      <span className="hero-tag-dot" />
+                      <span className="hero-tag-text">{s.label}</span>
+                    </button>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
+          {!live && mode !== 'none' && (
+            <button type="button" onClick={load} disabled={mode === 'loading'} className="absolute bottom-5 left-1/2 min-h-[2.75rem] -translate-x-1/2 whitespace-nowrap rounded-full border border-flood/25 bg-shack/80 px-5 text-sm font-semibold text-flood backdrop-blur-sm lg:left-6 lg:translate-x-0">
+              {mode === 'loading' ? 'Loading the bike…' : 'Explore the bike in 3D'}
+            </button>
+          )}
+          {live && !active && (
+            <p className="pointer-events-none absolute bottom-5 left-0 right-0 text-center text-sm text-flood/85 lg:left-7 lg:text-left">Drag to look around. Pick a part to open it.</p>
+          )}
         </div>
+        {active && <StopPanel key={active} id={active} onClose={close} panelRef={panel} />}
+      </div>
+      <div role="group" aria-label="Explore by part of the bike" className="mt-4 flex flex-wrap gap-2">
+        {STOPS.map((s) => (
+          <button
+            key={s.id}
+            type="button"
+            data-stop={s.id}
+            aria-pressed={active === s.id}
+            onClick={(e) => (active === s.id ? close() : open(s.id, e.currentTarget))}
+            onPointerEnter={() => setHot(s.id)}
+            onPointerLeave={() => setHot(null)}
+            className={`min-h-[2.75rem] rounded-full border px-4 text-left text-sm transition-colors ${active === s.id ? 'border-ink bg-ink text-paper' : 'border-ink/20 hover:border-ink'}`}
+          >
+            <span className="font-semibold">{s.label}</span>
+            <span className={`ml-2 hidden sm:inline ${active === s.id ? 'text-paper/70' : 'text-muted'}`}>{s.where}</span>
+          </button>
+        ))}
       </div>
     </div>
   )

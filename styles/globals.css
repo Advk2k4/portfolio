@@ -330,115 +330,90 @@ button {
   transform: rotate(3deg);
 }
 
-/* Night Ride Lab stage: place labels only show in the overview shot */
-.nrl-stage .w-label {
-  transition: opacity 0.6s cubic-bezier(0.65, 0, 0.25, 1);
-}
-.nrl-stage[data-over='0'] .w-label {
-  opacity: 0;
-}
-.nrl-stage .w-part {
-  opacity: 0;
-  transition: opacity 0.8s cubic-bezier(0.65, 0, 0.25, 1);
-}
-.nrl-stage[data-echo='1'] .w-part {
-  opacity: 1;
-}
-@media (max-width: 640px) {
-  .nrl-stage .w-meta {
-    display: none;
-  }
-}
-
 /* ---------- hero stage ---------- */
 html.plain .hero-stage {
   display: none;
 }
-/* idle motion (desktop only): a slow drift, mouse parallax via --px/--py, a faint headlamp flicker */
-.hero-parallax {
-  transform: translate3d(var(--px, 0px), var(--py, 0px), 0) scale(1.03);
-  transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+/* labels pinned to parts of the bike: a dot on the part, its name beside it */
+.hero-tag {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  height: 2.75rem;
+  gap: 0.5rem;
+  padding: 0 0.5rem;
+  transform: translate(-1.05rem, -50%);
+  white-space: nowrap;
+  color: #fff3d6;
+  font-size: 0.875rem;
+  font-weight: 600;
 }
-.hero-flicker {
-  left: var(--t-lamp-l);
-  top: var(--t-lamp-t);
-  width: 22%;
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
+.hero-tag-dot {
+  width: 0.6rem;
+  height: 0.6rem;
+  flex: none;
+  margin: 0 0.25rem;
   border-radius: 9999px;
-  background: radial-gradient(closest-side, rgba(255, 243, 214, 0.22), rgba(255, 243, 214, 0) 70%);
-  mix-blend-mode: screen;
-  opacity: 0;
+  background: #fff3d6;
+  box-shadow: 0 0 0 4px rgba(255, 243, 214, 0.25);
+  transition: box-shadow 0.2s, background-color 0.2s;
 }
-@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-  .hero-drift {
-    animation: hero-drift 28s ease-in-out infinite alternate;
-  }
-  .hero-flicker {
-    width: 12%;
-    animation: hero-flicker 7s steps(1) infinite;
-  }
+.hero-tag-text {
+  padding: 0.3rem 0.7rem;
+  border-radius: 9999px;
+  background: rgba(17, 17, 20, 0.82);
+  transition: background-color 0.2s;
 }
-@keyframes hero-drift {
-  from {
-    transform: scale(1) translate3d(0, 0, 0);
-  }
-  to {
-    transform: scale(1.025) translate3d(-0.6%, -0.3%, 0);
-  }
+.hero-tag.is-hot .hero-tag-dot {
+  background: #ffffff;
+  box-shadow: 0 0 0 7px rgba(47, 107, 255, 0.6);
 }
-/* about one percent of brightness, irregular, never a strobe */
-@keyframes hero-flicker {
-  0%, 100% { opacity: 0.5; }
-  13% { opacity: 0.44; }
-  14% { opacity: 0.52; }
-  41% { opacity: 0.47; }
-  42% { opacity: 0.53; }
-  77% { opacity: 0.45; }
-  78% { opacity: 0.5; }
+.hero-tag.is-hot .hero-tag-text {
+  background: #1d5eff;
+  color: #ffffff;
 }
-
-/* the engine label: a dot, a hairline leader, a readable pill */
-.hero-label {
-  left: var(--t-engine-l);
-  top: var(--t-engine-t);
+/* these names sit on the left, clear of the lamp and of the labels behind them */
+.hero-tag-about,
+.hero-tag-echosafe {
+  right: 0;
+  flex-direction: row-reverse;
+  transform: translate(1.05rem, -50%);
 }
-.hero-leader {
-  width: var(--leader-t, 120px);
-  transform: rotate(var(--angle-t, 55deg));
+.hero-panel {
+  margin-top: 1rem;
 }
-.hero-pill {
-  left: var(--pill-x-t, 69px);
-  top: var(--pill-y-t, 98px);
-  transform: translate(-50%, 0);
+/* the orbit controls switch touch scrolling off; a vertical swipe must always scroll the page */
+.hero-live * {
+  touch-action: pan-y !important;
 }
-@media (min-width: 768px) {
-  .hero-label {
-    left: var(--m-engine-l);
-    top: var(--m-engine-t);
+.hero-panel:focus {
+  outline: none;
+  border-radius: 1.5rem;
+}
+@media (max-width: 767px) {
+  .hero-tag {
+    font-size: 0.75rem;
+    gap: 0.15rem;
   }
-  .hero-flicker {
-    left: var(--m-lamp-l);
-    top: var(--m-lamp-t);
-  }
-  .hero-leader {
-    width: 210px;
-    transform: rotate(-48deg);
-  }
-  .hero-pill {
-    left: 140px;
-    top: -156px;
-    transform: translateY(-100%);
+  .hero-tag-text {
+    padding: 0.2rem 0.5rem;
   }
 }
 @media (min-width: 1024px) {
-  .hero-label {
-    left: var(--w-engine-l);
-    top: var(--w-engine-t);
+  .hero-panel {
+    position: absolute;
+    top: 1.25rem;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    width: min(25rem, 36%);
+    margin-top: 0;
+    animation: hero-panel 0.5s 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
-  .hero-flicker {
-    left: var(--w-lamp-l);
-    top: var(--w-lamp-t);
+}
+@keyframes hero-panel {
+  from {
+    opacity: 0;
+    transform: translateX(1.5rem);
   }
 }
 

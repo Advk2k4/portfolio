@@ -353,7 +353,7 @@ def finish():
         k = np.exp(-2 * (np.pi ** 2) * (sigma ** 2) * (fx ** 2 + fy ** 2))
         return np.stack([np.real(np.fft.ifft2(np.fft.fft2(a[..., c]) * k)) for c in range(3)], axis=2)
 
-    glow = sum(blur(bright, w_ * f) * wgt for f, wgt in ((0.003, 0.5), (0.012, 0.35), (0.04, 0.25)))
+    glow = sum(blur(bright, w_ * f * (0.17 if mode == "pano" else 1)) * wgt for f, wgt in ((0.003, 0.5), (0.012, 0.35), (0.04, 0.25)))
     px[..., :3] = rgb + glow * env("GLARE_S", "0.4")
     px[..., 3] = 1
     res = bpy.data.images.new("post", w_, h_, float_buffer=True)
@@ -368,6 +368,8 @@ def finish():
 VIEWS = {
     # name: (camera location, look-at, focal length, f-stop)
     "wide": ((3.0, 1.55, 0.48), (-0.3, -0.25, 0.7), 30, 2.8),
+    # the empty road as a 360 image, for the live scene (centre of the image looks along +X)
+    "pano": ((0.0, 0.0, 0.7), (1.0, 0.0, 0.7), 30, 2.8),
     "tall": ((2.25, 1.2, 0.5), (0.05, -0.05, 0.68), 28, 2.8),
 }
 
@@ -417,11 +419,19 @@ if mode in VIEWS:
     area("top", (0.3, 0.6, 3.2), (0, 0, 0.6), 3.0, env("TOP", "190"), lin("D6DEF5"))
 
     c = cam(loc, tgt, lens)
-    c.data.dof.use_dof = True
+    c.data.dof.use_dof = mode != "pano"
     c.data.dof.focus_distance = (Vector(loc) - Vector((0.1, 0.0, 0.7))).length
     c.data.dof.aperture_fstop = fstop
     scene.view_settings.exposure = env("EXPOSURE", "0")
     scene.cycles.use_light_tree = True
+    if mode == "pano":
+        c.data.type = "PANO"
+        c.data.panorama_type = "EQUIRECTANGULAR"
+        for o in bike_coll.objects:
+            o.hide_render = True
+        for o in scene.objects:
+            if o.type == "LIGHT":
+                o.visible_camera = False
     # where the engine's fins land in the frame (for the page's "Single cyl / 350" label)
     from bpy_extras.object_utils import world_to_camera_view
 
