@@ -16,7 +16,7 @@ const URLS = [...PICTURES.map((n) => `/hero/garage-${n}.webp`), '/hero/sheets.we
 // keep in step with garage.py
 const SLIDE = v(Math.cos(THREE.MathUtils.degToRad(42)), Math.sin(THREE.MathUtils.degToRad(42)), 0).multiplyScalar(0.3)
 const SHEETS = CASE_ORDER.map((id, i) => ({ id, at: v(-1.02 - 0.34 * i, -4.144, 1.69 + 0.012 * (i % 2)), tilt: THREE.MathUtils.degToRad([1.5, -1.2, 0.8, -2, 1.1, -0.7][i]) }))
-const SIGN = v(-4.06, -1.3, 2.06)
+const SIGN = v(-4, -1.3, 2.06)
 const BULB = v(-3.1, 0.75, 2.23)
 const STOP_OF = Object.fromEntries(STOPS.flatMap((s) => s.parts.map((p) => [p, s.id])))
 
@@ -174,9 +174,21 @@ export default function Garage({ active, hot, setHot, drawer, onStop, onDrawer, 
 function Glow() {
   const tex = useMemo(() => paintTexture(128, 128, radial('255,176,84', 0.5, 2)), [])
   useEffect(() => () => tex.dispose(), [tex])
-  return [[SIGN, 2.7, 1.5, 0.55], [BULB, 0.9, 0.9, 0.9], [v(-1.8, -4.0, 2.2), 2.6, 0.7, 0.4]].map(([p, w, h, o], i) => (
-    <sprite key={i} position={p} scale={[w, h, 1]} raycast={none}>
-      <spriteMaterial map={tex} opacity={o} blending={THREE.AdditiveBlending} depthWrite={false} transparent toneMapped={false} />
-    </sprite>
-  ))
+  const glow = (o) => <meshBasicMaterial map={tex} opacity={o} blending={THREE.AdditiveBlending} depthWrite={false} transparent toneMapped={false} />
+  // flat against their walls, so they never cut into them
+  return (
+    <>
+      <mesh position={SIGN} rotation-y={Math.PI / 2} raycast={none}>
+        <planeGeometry args={[2.7, 1.5]} />
+        {glow(0.55)}
+      </mesh>
+      <mesh position={v(-1.8, -3.95, 2.2)} rotation-y={Math.PI} raycast={none}>
+        <planeGeometry args={[2.6, 0.7]} />
+        {glow(0.4)}
+      </mesh>
+      <sprite position={BULB} scale={0.9} raycast={none}>
+        <spriteMaterial map={tex} opacity={0.9} blending={THREE.AdditiveBlending} depthWrite={false} transparent toneMapped={false} />
+      </sprite>
+    </>
+  )
 }

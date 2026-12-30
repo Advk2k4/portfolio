@@ -86,7 +86,7 @@ function Bike({ hot, setHot, onPick }) {
       }
       if (material.name === 'fin_edge') {
         // machined edges that only catch the light, so the fin stack stays dark
-        material.color.multiplyScalar(0.3)
+        material.color.multiplyScalar(0.13)
         material.metalness = 0.35
         material.roughness = 0.6
       }
@@ -256,7 +256,14 @@ function Rig({ active, still, dots, resets, onTurned }) {
     c.minPolarAngle = lean ? q.phi - lean / 2 : UP[0]
     c.maxPolarAngle = lean ? q.phi + lean / 2 : UP[1]
     c.enabled = true
+    // spend whatever spin is left over from a drag, then stand exactly where the shot says
+    const damping = c.enableDamping
+    c.enableDamping = false
     c.update()
+    camera.position.copy(shot.pos)
+    c.target.copy(shot.look)
+    c.update()
+    c.enableDamping = damping
   }
 
   useEffect(() => {
