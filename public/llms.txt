@@ -8,7 +8,7 @@
 - GitHub: https://github.com/Advk2k4
 - Résumé (PDF): https://aadvik.vercel.app/AadvikMishra_Resume.pdf
 
-The homepage is plain HTML in this order: a hero with his name, links and one illustrative 3D scene (a stylised motorcycle on a coast road at dusk; a "Plain view" switch removes it), then About, the featured EchoSafe project, selected work (six projects with case studies) and the full project archive, experience, skills, and contact. Each case study (problem, his part, decisions, result) has its own link, such as https://aadvik.vercel.app/#case-tinytemp.
+The homepage is plain HTML in this order: a hero with his name, links and one illustrative 3D scene (a motorcycle in a small workshop whose tool chest, workbench, phone and rear-view mirror open the sections of the page; a "Plain view" switch removes it), then About, the featured EchoSafe project, selected work (six projects with case studies) and the full project archive, experience, skills, and contact. Each case study (problem, his part, decisions, result) has its own link, such as https://aadvik.vercel.app/#case-tinytemp.
 
 Off the clock he rides a Royal Enfield Goan Classic 350 and supports Real Madrid.
 

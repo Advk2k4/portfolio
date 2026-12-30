@@ -1,8 +1,8 @@
-// The hero: editorial type first, then the stage, where the bike is the menu. The stage starts as a
+// The hero: editorial type first, then the stage: Aadvik's bike garage, which is the menu. It starts as a
 // still (rendered in Blender from tools/blender, modelled from photos of the real bike),
 // so text and buttons never wait on 3D. On desktop the live scene then fades in over the
-// same picture; phones, reduced motion and save-data load it only when asked. Each part of the bike
-// opens a card about one section. The menu row under the stage does the same without 3D, and all of
+// same picture; phones, reduced motion and save-data load it only when asked. Each thing in
+// the garage opens a card about one section. The menu row under the stage does the same without 3D, and all of
 // it repeats content that is on the page, so plain view can remove the stage.
 
 import dynamic from 'next/dynamic'
@@ -11,6 +11,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import posterWide from '../assets/hero-wide.jpg'
 import posterTall from '../assets/hero-tall.jpg'
 import usePlainView from '../lib/usePlainView'
+import { openCase } from '../lib/caseStudies'
 import StopPanel from './hero/StopPanel'
 import { STOPS } from './hero/stops'
 
@@ -51,6 +52,8 @@ function Stage() {
   const dots = useRef([])
   const [turned, setTurned] = useState(false)
   const [resets, setResets] = useState(0)
+  const [role, setRole] = useState(0) // which milestone the mirror shows
+  const [drawer, setDrawer] = useState(0) // which drawer of the tool chest is out
   const onTurned = useCallback(() => setTurned(true), [])
 
   const load = useCallback(() => setMode((m) => (m !== 'poster' ? m : hasWebGL() ? 'loading' : 'none')), [])
@@ -101,6 +104,8 @@ function Stage() {
     if (from) opener.current = from
     setHot(null)
     setTurned(false)
+    setRole(0)
+    setDrawer(0)
     setActive(id)
   }, [load])
 
@@ -118,15 +123,10 @@ function Stage() {
       if (e.key === 'Escape' && !document.querySelector('[aria-modal="true"]')) close()
     }
     window.addEventListener('keydown', key)
-    // below the picture on small screens: bring the card into view once the camera has arrived
-    const reveal = media('(min-width: 1024px)')
-      ? undefined
-      : setTimeout(() => panel.current && panel.current.scrollIntoView({ block: 'nearest' }), still ? 0 : 1300)
-    return () => {
-      window.removeEventListener('keydown', key)
-      clearTimeout(reveal)
-    }
-  }, [active, close, still])
+    // on small screens the card sits under the picture, which gets shorter so that both are in view
+    if (!media('(min-width: 1024px)') && stage.current) stage.current.scrollIntoView({ block: 'start' })
+    return () => window.removeEventListener('keydown', key)
+  }, [active, close])
 
   const live = mode === 'live'
   const lit = hot || active
@@ -144,16 +144,16 @@ function Stage() {
         <div
           ref={stage}
           role="group"
-          aria-label="A matte black retro single-cylinder motorcycle with white-wall tyres, parked on a coast road at dusk. Its parts open the sections of this site; the buttons below do the same."
-          className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-navy md:aspect-[16/9] lg:aspect-[2/1]"
+          aria-label="A dim workshop with a lit sign, Aadvik's Bike Garage: a matte black retro motorcycle, a red tool chest, a workbench with six job sheets pinned above it, and a wall phone. Each opens a section of this site; the buttons below do the same."
+          className={`relative scroll-mt-20 overflow-hidden rounded-[2rem] bg-navy md:aspect-[16/9] lg:aspect-[2/1] ${active ? 'aspect-[4/3]' : 'aspect-[4/5]'}`}
         >
           <Poster />
           {mode !== 'poster' && mode !== 'none' && (
             <div data-live={live ? '' : undefined} className={`hero-live absolute inset-0 transition-opacity duration-1000 ${live ? 'opacity-100' : 'opacity-0'}`}>
               <div aria-hidden="true" className={`absolute inset-0 ${hot ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'}`}>
-                <BikeScene active={active} hot={hot || active} setHot={setHot} onPick={open} onReady={onReady} still={still} running={running} dots={dots} resets={resets} onTurned={onTurned} />
+                <BikeScene active={active} hot={hot || active} setHot={setHot} onPick={open} onReady={onReady} still={still} running={running} dots={dots} resets={resets} onTurned={onTurned} role={role} drawer={drawer} onDrawer={setDrawer} onSheet={openCase} />
               </div>
-              {/* a dot on each part; its name shows on hover or focus, and lights the matching button below */}
+              {/* a dot on each thing; its name shows on hover or focus, and lights the matching button below */}
               <div className="pointer-events-none absolute inset-0">
                 {STOPS.map((s, i) => (
                   <div key={s.id} ref={(el) => { dots.current[i] = el }} className="absolute left-0 top-0" style={{ visibility: 'hidden' }}>
@@ -180,16 +180,16 @@ function Stage() {
           )}
           {!live && mode !== 'none' && (
             <button type="button" onClick={load} disabled={mode === 'loading'} className="absolute bottom-5 left-1/2 min-h-[2.75rem] -translate-x-1/2 whitespace-nowrap rounded-full border border-flood/25 bg-shack/80 px-5 text-sm font-semibold text-flood backdrop-blur-sm lg:left-6 lg:translate-x-0">
-              {mode === 'loading' ? 'Loading the bike…' : 'Explore the bike in 3D'}
+              {mode === 'loading' ? 'Opening the garage…' : 'Step into the garage'}
             </button>
           )}
           {live && !active && (
-            <p className="pointer-events-none absolute bottom-5 left-0 right-0 text-center text-sm text-flood/85 lg:left-7 lg:text-left">Drag to look around. Pick a dot or a part to open it.</p>
+            <p className="pointer-events-none absolute bottom-5 left-0 right-0 text-center text-sm text-flood/85 lg:left-7 lg:text-left">Drag to look round the garage. Pick a dot, or the thing itself.</p>
           )}
         </div>
-        {active && <StopPanel key={active} id={active} onClose={close} panelRef={panel} />}
+        {active && <StopPanel key={active} id={active} onClose={close} panelRef={panel} role={role} setRole={setRole} drawer={drawer} setDrawer={setDrawer} />}
       </div>
-      <div role="group" aria-label="Explore by part of the bike" className="mt-4 flex flex-wrap gap-2">
+      <div role="group" aria-label="Explore the garage" className="mt-4 flex flex-wrap gap-2">
         {STOPS.map((s) => (
           <button
             key={s.id}

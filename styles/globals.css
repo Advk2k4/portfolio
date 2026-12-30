@@ -375,8 +375,9 @@ html.plain .hero-stage {
   background: #1d5eff;
   color: #ffffff;
 }
-/* the front of the bike: names go on the outside, clear of it */
-.hero-tag-about .hero-tag-text {
+/* names that go on the left: the front of the bike, and the phone at the edge */
+.hero-tag-about .hero-tag-text,
+.hero-tag-contact .hero-tag-text {
   left: auto;
   right: 100%;
 }

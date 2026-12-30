@@ -1,8 +1,9 @@
-"""Draws the two decal images used by bike.py (needs Pillow):  python tools/blender/art/make.py
+"""Draws the decal images used by bike.py and the job sheets used by garage.py (needs Pillow):  python tools/blender/art/make.py
 
 Shapes are traced off the side photo in the same photo pixels as bike.py.
 """
 
+import math
 import os
 
 from PIL import Image, ImageChops, ImageDraw, ImageFont
@@ -107,5 +108,72 @@ def lettering():
     im.save(os.path.join(HERE, "lettering.png"), optimize=True)
 
 
+# ---- the six job sheets over the garage workbench, in CASE_ORDER (lib/caseStudies.js)
+SHEETS = [("MicroVibe", "bars"), ("TinyTemp", "board"), ("Digit recognition\non an FPGA", "digit"), ("3x3 mesh\nnetwork-on-chip", "mesh"), ("Custom VLSI\naccumulator", "layout"), ("Fooling a brain-\ncomputer interface", "eeg")]
+
+
+def sheets():
+    w, h, ss = 384, 503, 2
+    W, H_ = w * ss, h * ss
+    im = Image.new("RGB", (W * 6, H_))
+    ink, faint, blue = (34, 36, 42), (176, 168, 148), (40, 82, 170)
+    for i, (title, kind) in enumerate(SHEETS):
+        c = Image.new("RGB", (W, H_), (233, 226, 208))
+        d = ImageDraw.Draw(c)
+        for g in range(0, W, 32):  # engineering paper
+            d.line([(g, 0), (g, H_)], fill=(219, 213, 197), width=1)
+        for g in range(0, H_, 32):
+            d.line([(0, g), (W, g)], fill=(219, 213, 197), width=1)
+        d.rectangle([28, 28, W - 29, H_ - 29], outline=ink, width=4)
+        d.line([(28, 700), (W - 29, 700)], fill=ink, width=4)
+        size = 78 if "\n" not in title else 62
+        d.multiline_text((56, 850), title, font=ImageFont.load_default(size), fill=ink, anchor="lm", spacing=10, stroke_width=1)
+        x0, y0, x1, y1 = 90, 100, W - 90, 640
+        if kind == "bars":
+            for k in range(14):
+                v = 0.25 + 0.7 * abs(math.sin(k * 0.9 + 0.5)) * math.exp(-((k - 5) / 7) ** 2)
+                x = x0 + k * 42
+                d.rectangle([x, y1 - v * 480, x + 26, y1], fill=blue if k in (4, 5, 6) else ink)
+        elif kind == "board":
+            d.rounded_rectangle([x0 + 40, y0 + 40, x1 - 40, y1 - 40], 30, outline=ink, width=8)
+            d.rectangle([330, 300, 440, 440], outline=ink, width=8)
+            for k in range(4):
+                for sx, e in ((330, 170), (440, 600)):
+                    y = 318 + k * 34
+                    d.line([(sx, y), ((sx + e) / 2, y), (e, 190 + k * 110)], fill=blue, width=7)
+                    d.ellipse([e - 13, 177 + k * 110, e + 13, 203 + k * 110], outline=ink, width=6)
+        elif kind == "digit":
+            seven = ["0111110", "0000010", "0000110", "0001100", "0001000", "0011000", "0010000"]
+            for r, line in enumerate(seven):
+                for q, v in enumerate(line):
+                    b = [112 + q * 78, 92 + r * 78, 184 + q * 78, 164 + r * 78]
+                    d.rectangle(b, fill=ink if v == "1" else None, outline=faint, width=3)
+        elif kind == "mesh":
+            for a in range(3):
+                for b in range(3):
+                    x, y = 170 + a * 214, 160 + b * 200
+                    if a < 2:
+                        d.line([(x, y), (x + 214, y)], fill=blue, width=10)
+                    if b < 2:
+                        d.line([(x, y), (x, y + 200)], fill=blue, width=10)
+            for a in range(3):
+                for b in range(3):
+                    x, y = 170 + a * 214, 160 + b * 200
+                    d.rectangle([x - 48, y - 48, x + 48, y + 48], fill=(233, 226, 208), outline=ink, width=8)
+        elif kind == "layout":
+            for k in range(6):
+                d.rectangle([x0, y0 + 20 + k * 90, x1, y0 + 56 + k * 90], fill=(196, 178, 138), outline=ink, width=4)
+            for k in range(9):
+                x = x0 + 30 + k * 64
+                d.rectangle([x, y0, x + 20, y1], fill=blue if k % 3 == 1 else ink)
+        else:
+            for k in range(5):
+                pts = [(x, 150 + k * 110 + 34 * math.sin(x * 0.045 + k) * math.sin(x * 0.013 + k * 2) + (60 if k == 2 and 380 < x < 420 else 0) * math.sin((x - 380) / 40 * 2 * math.pi)) for x in range(x0, x1, 4)]
+                d.line(pts, fill=blue if k == 2 else ink, width=7)
+        im.paste(c, (i * W, 0))
+    im.resize((w * 6, h), Image.LANCZOS).save(os.path.join(HERE, "..", "..", "..", "public", "hero", "sheets.webp"), quality=84)
+
+
 pattern()
 lettering()
+sheets()

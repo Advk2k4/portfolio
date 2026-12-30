@@ -10,6 +10,8 @@ const EMAIL = 'aadvikmishra7@gmail.com'
 const row = 'border-t border-flood/15 py-2.5 first:border-t-0'
 const meta = 'font-mono text-[11px] uppercase tracking-[0.1em] text-flood/65'
 
+const step = 'min-h-[2.75rem] flex-1 rounded-full border border-flood/25 px-4 text-sm font-semibold hover:bg-flood/10 aria-disabled:opacity-40'
+
 const CONTENT = {
   about: {
     title: 'Hi, I’m Aadvik.',
@@ -57,32 +59,46 @@ const CONTENT = {
     ),
   },
   experience: {
-    title: 'Experience',
-    more: 'Read what I did',
-    body: () => (
-      <ul>
-        {experiences.map((e) => (
-          <li key={e.title + e.period} className={row}>
-            <p>{e.title}</p>
-            <p className="text-sm text-flood/70">{e.company}</p>
-            <p className={meta}>{e.period}</p>
-          </li>
-        ))}
-      </ul>
-    ),
+    title: 'In the mirror',
+    more: 'Read all my experience',
+    body: ({ role, setRole }) => {
+      const e = experiences[role]
+      const last = experiences.length - 1
+      return (
+        <>
+          <div aria-live="polite">
+            <p className={meta}>Milestone {role + 1} of {experiences.length} · {e.period}</p>
+            <h3 className="mt-2 text-xl font-semibold leading-tight">{e.title}</h3>
+            <p className="text-flood/70">{e.company}</p>
+          </div>
+          <div className="mt-4 flex gap-2">
+            <button type="button" className={step} aria-disabled={role === last} onClick={() => setRole(Math.min(last, role + 1))}>Further back</button>
+            <button type="button" className={step} aria-disabled={role === 0} onClick={() => setRole(Math.max(0, role - 1))}>Closer to now</button>
+          </div>
+          <div aria-live="polite">
+            <ul className="mt-4 space-y-2 text-[0.95rem]">
+              {e.bullets.map((x) => <li key={x} className="border-l border-gold pl-3">{x}</li>)}
+            </ul>
+          </div>
+        </>
+      )
+    },
   },
   skills: {
     title: 'Toolbox',
     more: 'See where I used each one',
-    body: () => (
-      <dl>
-        {skillGroups.map((g) => (
-          <div key={g.name} className={row}>
-            <dt className={meta}>{g.name}</dt>
-            <dd>{g.skills.map((s) => s.name + (s.course ? ' (coursework)' : '')).join(', ')}</dd>
-          </div>
+    body: ({ drawer, setDrawer }) => (
+      <ul>
+        {skillGroups.map((g, i) => (
+          <li key={g.name} className={row}>
+            <button type="button" aria-expanded={drawer === i} aria-controls={`drawer-${i}`} onClick={() => setDrawer(i)} className="flex min-h-[1.75rem] w-full items-baseline justify-between gap-4 text-left hover:underline">
+              <span className={drawer === i ? 'font-semibold' : ''}>{g.name}</span>
+              <span aria-hidden="true" className={meta}>{drawer === i ? 'Open' : `Drawer ${i + 1}`}</span>
+            </button>
+            <p id={`drawer-${i}`} hidden={drawer !== i} className="pb-1 pt-1 text-flood/80">{g.skills.map((s) => s.name + (s.course ? ' (coursework)' : '')).join(', ')}</p>
+          </li>
         ))}
-      </dl>
+      </ul>
     ),
   },
   contact: {
@@ -99,7 +115,7 @@ const CONTENT = {
   },
 }
 
-export default function StopPanel({ id, onClose, panelRef }) {
+export default function StopPanel({ id, onClose, panelRef, ...state }) {
   const c = CONTENT[id]
   return (
     <section
@@ -114,7 +130,7 @@ export default function StopPanel({ id, onClose, panelRef }) {
           Back
         </button>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4 leading-snug">{c.body()}</div>
+      <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4 leading-snug">{c.body(state)}</div>
       <a href={`#${c.to || id}`} onClick={c.onMore} className="border-t border-flood/15 px-6 py-4 font-semibold hover:underline">
         {c.more} <span aria-hidden="true">↓</span>
       </a>
