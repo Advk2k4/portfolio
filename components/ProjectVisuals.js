@@ -109,14 +109,14 @@ export function Code() {
   return (
     <div className="relative flex h-full w-full items-center justify-center bg-ink p-5 font-mono text-[12px] leading-relaxed sm:text-[13px]">
       <div className="w-full max-w-[22rem] rounded-xl border border-white/15 bg-white/[0.04] p-4">
-        <p className="text-white/40">// Unit 4 · Pointers</p>
+        <p className="text-white/60">// Unit 4 · Pointers</p>
         <p>
-          <span className="text-volt-lit">int</span> <span className="text-paper">x = </span>
+          <span className="text-[#6B93FF]">int</span> <span className="text-paper">x = </span>
           <span className="text-lime">42</span>
           <span className="text-paper">;</span>
         </p>
         <p>
-          <span className="text-volt-lit">int</span> <span className="text-paper">*p = &amp;x;</span>
+          <span className="text-[#6B93FF]">int</span> <span className="text-paper">*p = &amp;x;</span>
         </p>
         <p className="text-paper">
           printf(<span className="text-lime">"%d"</span>, *p);
@@ -124,7 +124,7 @@ export function Code() {
         </p>
         <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-3 text-[11px]">
           <span className="text-white/60">53 lessons · 11 units</span>
-          <span className="rounded-full bg-signal px-2 py-0.5 text-ink transition-transform duration-300 group-hover:scale-110">🔥 streak</span>
+          <span className="rounded-full bg-signal px-2 py-0.5 text-white transition-transform duration-300 group-hover:scale-110">🔥 streak</span>
         </div>
       </div>
     </div>
@@ -194,7 +194,7 @@ export function Queue() {
             <span
               key={n}
               className={`flex h-8 flex-1 items-center justify-center rounded-lg font-mono text-[11px] transition-colors duration-300 ${
-                i === 3 ? 'bg-signal font-semibold text-ink' : i === 0 ? 'bg-ink text-paper' : 'bg-cream group-hover:bg-lime'
+                i === 3 ? 'bg-signal font-semibold text-white' : i === 0 ? 'bg-ink text-paper' : 'bg-cream group-hover:bg-lime'
               }`}
             >
               {n}

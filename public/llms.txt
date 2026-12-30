@@ -8,7 +8,7 @@
 - GitHub: https://github.com/Advk2k4
 - Résumé (PDF): https://aadvik.vercel.app/AadvikMishra_Resume.pdf
 
-The homepage has his name and links first, then an optional 3D scroll tour of a small night world (a workbench, EchoSafe, a stadium tunnel, a garage, a cafe and project pit stops). Every stop is also plain HTML, and a "Plain view" switch turns the 3D off. The content is in plain HTML sections below it.
+The homepage has his name and links first, then an optional 3D scroll tour of a small night world (a workbench, EchoSafe, a stadium tunnel, a garage, a cafe and project pit stops). Every stop is also plain HTML, and a "Plain view" switch turns the 3D off. An optional ride mode lets visitors ride a stylised motorcycle around the loop (keyboard or touch joystick). The hardware, VLSI and ML projects have short case studies (problem, his part, decisions, result) that open from the project cards or the pit-stop signs, each with its own link such as https://aadvik.vercel.app/#case-tinytemp. The content is in plain HTML sections below it.
 
 Off the clock he rides a Royal Enfield Goan Classic 350 and supports Real Madrid.
 

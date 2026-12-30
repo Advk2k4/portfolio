@@ -51,11 +51,14 @@ function Hero({ onRide }) {
               Resume
             </a>
           </div>
-          {onRide && (
-            <button type="button" onClick={onRide} className="link-draw mt-5 inline-flex min-h-[44px] items-center gap-2 text-[15px] font-semibold text-volt-ink">
-              Or ride the site <span aria-hidden="true">→</span>
-            </button>
-          )}
+          {/* space is always reserved, so the button appearing after load does not shift the page */}
+          <div className="mt-5 h-[44px]">
+            {onRide && (
+              <button type="button" onClick={onRide} className="link-draw inline-flex min-h-[44px] items-center gap-2 text-[15px] font-semibold text-volt-ink">
+                Or ride the site <span aria-hidden="true">→</span>
+              </button>
+            )}
+          </div>
           <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-muted">B.S. Computer Engineering · UMass Amherst ’26</p>
         </div>
       </div>
@@ -63,12 +66,37 @@ function Hero({ onRide }) {
   )
 }
 
-function Poster({ off }) {
+// The loader is an honest speedometer: the needle only moves when something real happens.
+// 1 = the 3D code is on its way, 2 = it has arrived and the world is being built, 3 = first frame.
+const GAUGE = ['Idle', 'Loading the 3D code', 'Building the world', 'Ready']
+
+function Poster({ off, step, hide }) {
+  const a = -120 + (Math.min(step, 3) / 3) * 240 // needle angle
   return (
-    <div className="absolute inset-0 bg-[radial-gradient(120%_80%_at_20%_0%,#2A2440_0%,#0B1026_55%)]">
-      <p className="absolute right-5 top-12 font-mono text-[10px] uppercase tracking-[0.2em] text-flood/50 sm:right-8">
-        {off ? '3D is off on this device · the tour still works' : 'Warming up the engine'}
-      </p>
+    <div
+      aria-hidden={hide ? 'true' : undefined}
+      className={`absolute inset-0 z-[5] bg-[radial-gradient(120%_80%_at_20%_0%,#2A2440_0%,#0B1026_55%)] transition-opacity duration-700 ${hide ? 'pointer-events-none opacity-0' : 'opacity-100'}`}
+    >
+      {off ? (
+        <p className="absolute right-5 top-14 font-mono text-[10px] uppercase tracking-[0.2em] text-flood/60 sm:right-8 sm:top-16">3D is off on this device · the tour still works</p>
+      ) : (
+        <div className="absolute left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2 text-center">
+          <svg viewBox="-60 -60 120 80" className="mx-auto w-40 sm:w-52" aria-hidden="true">
+            <path d="M -48.5 28 A 56 56 0 1 1 48.5 28" fill="none" stroke="rgba(255,243,214,0.2)" strokeWidth="1.5" />
+            {Array.from({ length: 13 }, (_, i) => {
+              const t = ((-120 + i * 20) * Math.PI) / 180
+              const r0 = i % 3 ? 50 : 46
+              return <line key={i} x1={Math.sin(t) * r0} y1={-Math.cos(t) * r0} x2={Math.sin(t) * 54} y2={-Math.cos(t) * 54} stroke="rgba(255,243,214,0.55)" strokeWidth={i % 3 ? 1 : 1.6} />
+            })}
+            <g style={{ transform: `rotate(${a}deg)`, transition: 'transform 0.9s cubic-bezier(0.65, 0, 0.25, 1)' }}>
+              <line x1="0" y1="6" x2="0" y2="-44" stroke="#2F6BFF" strokeWidth="2" strokeLinecap="round" />
+            </g>
+            <circle r="4" fill="#FFF3D6" />
+          </svg>
+          <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.22em] text-flood">Warming up the engine</p>
+          <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.18em] text-flood/55" aria-live="polite">{GAUGE[Math.min(step, 3)]}</p>
+        </div>
+      )}
     </div>
   )
 }
@@ -233,6 +261,8 @@ export default function Journey() {
   const [active, setActive] = useState(0)
   const [live, setLive] = useState(false)
   const [noGL, setNoGL] = useState(false)
+  const [step, setStep] = useState(0)
+  const onStep = useCallback((n) => setStep((s) => Math.max(s, n)), [])
   const drive = useRef({ target: 0, px: 0, py: 0, reduced: false, invalidate: null, onPose: null, ride: null })
   const [ride, setRide] = useState(false)
   const [near, setNear] = useState(null)
@@ -367,7 +397,10 @@ export default function Journey() {
       setNoGL(true)
       return undefined
     }
-    const go = () => setLive(true)
+    const go = () => {
+      setStep(1)
+      setLive(true)
+    }
     if ('requestIdleCallback' in window) {
       const id = window.requestIdleCallback(go, { timeout: 1500 })
       return () => window.cancelIdleCallback(id)
@@ -429,7 +462,7 @@ export default function Journey() {
 
   return (
     <>
-      <Hero onRide={live && !plain ? startRide : null} />
+      <Hero onRide={step >= 3 && !plain ? startRide : null} />
       {!plain && (
         <section
           id="journey"
@@ -450,11 +483,12 @@ export default function Journey() {
               role={ride ? 'region' : undefined}
               aria-label={ride ? 'Ride mode' : undefined}
             >
-              {live ? <StageCanvas drive={drive} narrow={narrow} labels={!narrow} /> : <Poster off={noGL} />}
+              {live && <StageCanvas drive={drive} narrow={narrow} labels={!narrow} onStep={onStep} />}
+              <Poster off={noGL} step={step} hide={step >= 3} />
 
               {ride && <RideHUD drive={drive} near={near} exitBtn={exitBtn} speedEl={speedEl} onExit={() => endRide()} onOpen={openNear} narrow={narrow} />}
 
-              {live && !ride && (
+              {step >= 3 && !ride && (
                 <button
                   type="button"
                   onClick={startRide}

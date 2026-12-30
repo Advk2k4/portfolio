@@ -109,7 +109,7 @@ export default function Home() {
         <meta property="og:image" content={OG_IMAGE} />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
-        <meta property="og:image:alt" content="Aadvik Mishra, computer engineer: hardware, firmware and software" />
+        <meta property="og:image:alt" content="Aadvik Mishra, embedded and computer engineer, with a night road and its stops" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={TITLE} />
         <meta name="twitter:description" content={DESCRIPTION} />

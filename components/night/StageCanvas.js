@@ -2,8 +2,9 @@
 // Loaded with next/dynamic (ssr: false) after first paint. Renders on demand only: a frame is
 // drawn when scroll, pointer or the camera's own easing asks for one, so an idle stage costs nothing.
 
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { PerformanceMonitor } from '@react-three/drei'
 import * as THREE from 'three'
 import { Scene } from './World'
 import { STOPS } from '../../lib/stops'
@@ -120,13 +121,29 @@ function CameraRig({ drive, narrow, fx }) {
   return null
 }
 
-export default function StageCanvas({ drive, narrow, labels }) {
+// tells the loader the truth: the 3D code has arrived (step 2), then the first frame is on screen (3)
+function FirstFrame({ onStep }) {
+  const done = useRef(false)
+  useFrame(() => {
+    if (done.current) return
+    done.current = true
+    requestAnimationFrame(() => onStep && onStep(3))
+  })
+  return null
+}
+
+export default function StageCanvas({ drive, narrow, labels, onStep }) {
   const fx = useMemo(() => ({ explode: 0, riding: false }), [])
+  // quality scaling: start sharp, drop the pixel ratio if the GPU cannot keep up
+  const [dpr, setDpr] = useState(narrow ? 1.5 : 1.75)
+  useEffect(() => {
+    onStep && onStep(2)
+  }, [onStep])
   return (
     <Canvas
       className="!absolute inset-0"
       shadows="percentage"
-      dpr={narrow ? [1, 1.5] : [1, 1.75]}
+      dpr={dpr}
       frameloop="demand"
       camera={{ position: [19, 17, 29], fov: 29, near: 0.3, far: 400 }}
       onCreated={({ gl }) => {
@@ -135,6 +152,8 @@ export default function StageCanvas({ drive, narrow, labels }) {
       gl={{ antialias: true, powerPreference: 'high-performance' }}
       aria-hidden="true"
     >
+      <PerformanceMonitor onDecline={() => setDpr(1)} flipflops={2} onFallback={() => setDpr(1)} />
+      <FirstFrame onStep={onStep} />
       <Scene labels={labels} fx={fx} onSelect={openCase} partLabels />
       <CameraRig drive={drive} narrow={narrow} fx={fx} />
       <RideRig drive={drive} fx={fx} />
