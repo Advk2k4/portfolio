@@ -1,7 +1,7 @@
 """Render the hero bike. Usage (with Blender's bpy module installed in a separate environment):
 
-    python tools/blender/render.py check  OUT.png [W H SAMPLES]   # side view in a grey studio
-    python tools/blender/render.py front  OUT.png [W H SAMPLES]   # three-quarter studio view
+    python tools/blender/render.py side   OUT.png                   # the reference photo's framing, clear background
+    python tools/blender/render.py front  OUT.png [W H SAMPLES]   # studio views: front, rear, left
     python tools/blender/render.py wide   OUT.png [W H SAMPLES]   # the hero poster, wide crop
     python tools/blender/render.py tall   OUT.png [W H SAMPLES]   # the hero poster, phone crop
 
@@ -19,7 +19,7 @@ from mathutils import Euler, Matrix, Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bike  # noqa: E402
 
-mode = sys.argv[1] if len(sys.argv) > 1 else "check"
+mode = sys.argv[1] if len(sys.argv) > 1 else "side"
 out = sys.argv[2] if len(sys.argv) > 2 else f"/tmp/{mode}.png"
 W = int(sys.argv[3]) if len(sys.argv) > 3 else 1600
 H = int(sys.argv[4]) if len(sys.argv) > 4 else 900
@@ -103,18 +103,34 @@ def area(name, loc, target, size, energy, color=(1, 1, 1), shape="RECTANGLE", si
     return o
 
 
-if mode in ("check", "front"):
-    world_color((0.5, 0.5, 0.52), 0.35)
-    bpy.ops.mesh.primitive_plane_add(size=30)
-    floor = bpy.context.object
-    floor.data.materials.append(bike.material("floor", (0.18, 0.18, 0.19), rough=0.7))
-    area("key", (1.5, 3, 3.5), (0, 0, 0.6), 3, 900)
-    area("fill", (-2, -3, 2), (0, 0, 0.6), 4, 400)
-    area("rim", (-3, 1, 2.5), (0, 0, 0.8), 2, 500)
-    if mode == "check":
-        cam((0.0, 6.2, 0.75), (0.0, 0, 0.65), 50)
+if mode in ("side", "front", "rear", "left"):
+    # studio views for checking the model; "side" is the reference photo's own framing, bike upright
+    if mode == "side":
+        rig.rotation_euler = park.rotation_euler = (0, 0, 0)
+        for o in bike_coll.objects:
+            if o.name.startswith("stand"):
+                o.hide_render = True
+        scene.render.resolution_x, scene.render.resolution_y = 1500, 939
+        scene.render.film_transparent = True
+    world_color((0.6, 0.62, 0.66), 0.35)
+    if mode != "side":
+        bpy.ops.mesh.primitive_plane_add(size=30)
+        bpy.context.object.data.materials.append(bike.material("floor", (0.3, 0.3, 0.32), rough=0.7))
+    k = -1 if mode == "side" else 1
+    area("key", (1.0, k * 3, 3.2), (0, 0, 0.6), 2.5, 220)
+    area("fill", (-2.5, k * -2.5, 2.2), (0, 0, 0.6), 3, 200)
+    area("strip", (0.2, k * 2.4, 1.0), (0, 0, 0.6), 3.4, 30, size_y=0.3)
+    area("top", (0, 0, 3.4), (0, 0, 0.6), 2.4, 160)
+    if mode == "side":
+        c = cam((-5 / 550, -6, (805 - 469.5) / 550), (-5 / 550, 0, (805 - 469.5) / 550), 50)
+        c.data.type = "ORTHO"
+        c.data.ortho_scale = 1500 / 550
+    elif mode == "front":
+        cam((2.5, 2.9, 1.0), (0.0, 0, 0.58), 48)
+    elif mode == "rear":
+        cam((-2.5, 2.7, 1.15), (0.0, 0, 0.58), 48)
     else:
-        cam((2.6, 3.4, 1.0), (0.0, 0, 0.6), 45)
+        cam((0.0, 5.4, 0.75), (0.0, 0, 0.62), 60)
     bpy.ops.render.render(write_still=True)
     sys.exit(0)
 
@@ -367,10 +383,10 @@ def finish():
 
 VIEWS = {
     # name: (camera location, look-at, focal length, f-stop)
-    "wide": ((3.0, 1.55, 0.48), (-0.3, -0.25, 0.7), 30, 2.8),
+    "wide": ((2.62, 1.92, 0.8), (-0.02, -0.04, 0.61), 31.4, 4.0),
     # the empty road as a 360 image, for the live scene (centre of the image looks along +X)
     "pano": ((0.0, 0.0, 0.7), (1.0, 0.0, 0.7), 30, 2.8),
-    "tall": ((2.25, 1.2, 0.5), (0.05, -0.05, 0.68), 28, 2.8),
+    "tall": ((3.0, 2.3, 0.86), (0.0, 0.0, 0.62), 50.1, 4.0),
 }
 
 if mode in VIEWS:
@@ -414,9 +430,9 @@ if mode in VIEWS:
     ho.rotation_euler = aim.to_track_quat("-Z", "Y").to_euler()
 
     # cool fill from the camera side, warm rim from behind, big soft top light for the tank and seat
-    area("fill", (3.5, 6.0, 2.2), (0, 0, 0.6), 4.0, env("FILL", "110"), lin("9FB4E8"))
-    area("rim", (-3.2, -3.0, 3.0), (0, 0, 0.7), 1.5, env("RIM", "70"), lin("E8DCCB"))
-    area("top", (0.3, 0.6, 3.2), (0, 0, 0.6), 3.0, env("TOP", "190"), lin("D6DEF5"))
+    area("fill", (3.5, 6.0, 2.2), (0, 0, 0.6), 4.0, env("FILL", "190"), lin("9FB4E8"))
+    area("rim", (-3.2, -3.0, 3.0), (0, 0, 0.7), 1.5, env("RIM", "130"), lin("E8DCCB"))
+    area("top", (0.3, 0.6, 3.2), (0, 0, 0.6), 3.0, env("TOP", "230"), lin("D6DEF5"))
 
     c = cam(loc, tgt, lens)
     c.data.dof.use_dof = mode != "pano"

@@ -3,7 +3,7 @@
 
 import { CASE_ORDER, openCase } from '../../lib/caseStudies'
 import { experiences } from '../../lib/experience'
-import { projectTitle } from '../../lib/projects'
+import { projects, projectTitle } from '../../lib/projects'
 import { skillGroups } from '../../lib/skills'
 
 const EMAIL = 'aadvikmishra7@gmail.com'
@@ -20,7 +20,7 @@ const CONTENT = {
         <dl className="mt-4">
           <div className={row}><dt className={meta}>Degree</dt><dd>B.S. Computer Engineering, UMass Amherst, May 2026</dd></div>
           <div className={row}><dt className={meta}>Now</dt><dd>Volunteer AI software developer at MatchingDonors</dd></div>
-          <div className={row}><dt className={meta}>Looking for</dt><dd>Entry-level embedded, firmware and hardware roles</dd></div>
+          <div className={row}><dt className={meta}>Looking for</dt><dd>Entry-level roles in embedded systems, firmware, hardware, physical design, automation or applications engineering</dd></div>
         </dl>
       </>
     ),
@@ -39,8 +39,10 @@ const CONTENT = {
     ),
   },
   work: {
-    title: 'Selected work',
-    more: 'See every project',
+    title: `${CASE_ORDER.length === 6 ? 'Six' : CASE_ORDER.length} featured projects`,
+    more: `See all ${projects.length} projects`,
+    to: 'projects',
+    onMore: () => window.dispatchEvent(new Event('nrl-all-projects')),
     body: () => (
       <ul>
         {CASE_ORDER.map((id) => (
@@ -113,7 +115,7 @@ export default function StopPanel({ id, onClose, panelRef }) {
         </button>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4 leading-snug">{c.body()}</div>
-      <a href={`#${id}`} className="border-t border-flood/15 px-6 py-4 font-semibold hover:underline">
+      <a href={`#${c.to || id}`} onClick={c.onMore} className="border-t border-flood/15 px-6 py-4 font-semibold hover:underline">
         {c.more} <span aria-hidden="true">↓</span>
       </a>
     </section>

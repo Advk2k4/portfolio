@@ -48,7 +48,10 @@ function Stage() {
   const stage = useRef(null)
   const panel = useRef(null)
   const opener = useRef(null)
-  const labels = useRef([])
+  const dots = useRef([])
+  const [turned, setTurned] = useState(false)
+  const [resets, setResets] = useState(0)
+  const onTurned = useCallback(() => setTurned(true), [])
 
   const load = useCallback(() => setMode((m) => (m !== 'poster' ? m : hasWebGL() ? 'loading' : 'none')), [])
 
@@ -97,10 +100,12 @@ function Stage() {
     load()
     if (from) opener.current = from
     setHot(null)
+    setTurned(false)
     setActive(id)
   }, [load])
 
   const close = useCallback(() => {
+    setTurned(false)
     setActive(null)
     if (opener.current) opener.current.focus({ preventScroll: true })
     opener.current = null
@@ -124,6 +129,15 @@ function Stage() {
   }, [active, close, still])
 
   const live = mode === 'live'
+  const lit = hot || active
+  const onReady = useCallback(() => setMode('live'), [])
+  // hover and keyboard focus, on a dot or on a button below, all light the same part
+  const light = (id) => ({
+    onPointerEnter: () => setHot(id),
+    onPointerLeave: () => setHot(null),
+    onFocus: (e) => e.currentTarget.matches(':focus-visible') && setHot(id),
+    onBlur: () => setHot(null),
+  })
   return (
     <div className="hero-stage wrap">
       <div className="relative">
@@ -135,19 +149,21 @@ function Stage() {
         >
           <Poster />
           {mode !== 'poster' && mode !== 'none' && (
-            <div aria-hidden="true" data-live={live ? '' : undefined} className={`hero-live absolute inset-0 transition-opacity duration-1000 ${live ? 'opacity-100' : 'opacity-0'} ${hot ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'}`}>
-              <BikeScene active={active} hot={hot} setHot={setHot} onPick={(id) => open(id)} onReady={() => setMode('live')} still={still} running={running} labels={labels} />
-              {/* labels pinned to the parts; the button row below is the accessible version */}
-              <div className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${active ? 'opacity-0' : 'opacity-100'}`}>
+            <div data-live={live ? '' : undefined} className={`hero-live absolute inset-0 transition-opacity duration-1000 ${live ? 'opacity-100' : 'opacity-0'}`}>
+              <div aria-hidden="true" className={`absolute inset-0 ${hot ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'}`}>
+                <BikeScene active={active} hot={hot || active} setHot={setHot} onPick={open} onReady={onReady} still={still} running={running} dots={dots} resets={resets} onTurned={onTurned} />
+              </div>
+              {/* a dot on each part; its name shows on hover or focus, and lights the matching button below */}
+              <div className="pointer-events-none absolute inset-0">
                 {STOPS.map((s, i) => (
-                  <div key={s.id} ref={(el) => { labels.current[i] = el }} className="absolute left-0 top-0" style={{ visibility: 'hidden' }}>
+                  <div key={s.id} ref={(el) => { dots.current[i] = el }} className="absolute left-0 top-0" style={{ visibility: 'hidden' }}>
                     <button
                       type="button"
-                      tabIndex={-1}
-                      onClick={() => open(s.id)}
-                      onPointerEnter={() => setHot(s.id)}
-                      onPointerLeave={() => setHot(null)}
-                      className={`hero-tag hero-tag-${s.id} ${active ? '' : 'pointer-events-auto'} ${hot === s.id ? 'is-hot' : ''}`}
+                      aria-label={`${s.label}, ${s.where}`}
+                      aria-pressed={active === s.id}
+                      onClick={(e) => open(s.id, e.currentTarget)}
+                      {...light(s.id)}
+                      className={`hero-tag hero-tag-${s.id} ${lit === s.id ? 'is-hot' : ''}`}
                     >
                       <span className="hero-tag-dot" />
                       <span className="hero-tag-text">{s.label}</span>
@@ -155,6 +171,11 @@ function Stage() {
                   </div>
                 ))}
               </div>
+              {turned && (
+                <button type="button" onClick={() => { setTurned(false); setResets((n) => n + 1) }} className="absolute left-5 top-5 min-h-[2.75rem] rounded-full border border-flood/20 bg-shack/60 px-4 text-sm text-flood/90 backdrop-blur-sm hover:bg-shack/80">
+                  Reset view
+                </button>
+              )}
             </div>
           )}
           {!live && mode !== 'none' && (
@@ -163,7 +184,7 @@ function Stage() {
             </button>
           )}
           {live && !active && (
-            <p className="pointer-events-none absolute bottom-5 left-0 right-0 text-center text-sm text-flood/85 lg:left-7 lg:text-left">Drag to look around. Pick a part to open it.</p>
+            <p className="pointer-events-none absolute bottom-5 left-0 right-0 text-center text-sm text-flood/85 lg:left-7 lg:text-left">Drag to look around. Pick a dot or a part to open it.</p>
           )}
         </div>
         {active && <StopPanel key={active} id={active} onClose={close} panelRef={panel} />}
@@ -176,9 +197,8 @@ function Stage() {
             data-stop={s.id}
             aria-pressed={active === s.id}
             onClick={(e) => (active === s.id ? close() : open(s.id, e.currentTarget))}
-            onPointerEnter={() => setHot(s.id)}
-            onPointerLeave={() => setHot(null)}
-            className={`min-h-[2.75rem] rounded-full border px-4 text-left text-sm transition-colors ${active === s.id ? 'border-ink bg-ink text-paper' : 'border-ink/20 hover:border-ink'}`}
+            {...light(s.id)}
+            className={`min-h-[2.75rem] rounded-full border px-4 text-left text-sm transition-colors ${active === s.id ? 'border-ink bg-ink text-paper' : hot === s.id ? 'border-ink' : 'border-ink/20'}`}
           >
             <span className="font-semibold">{s.label}</span>
             <span className={`ml-2 hidden sm:inline ${active === s.id ? 'text-paper/70' : 'text-muted'}`}>{s.where}</span>

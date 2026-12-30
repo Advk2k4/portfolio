@@ -97,8 +97,17 @@ export default function ProjectsSection() {
       setFilter('all')
     }
     onHash()
+    // the hero's "See all projects" link opens the full archive
+    const onAll = () => {
+      setScope('archive')
+      setFilter('all')
+    }
     window.addEventListener('hashchange', onHash)
-    return () => window.removeEventListener('hashchange', onHash)
+    window.addEventListener('nrl-all-projects', onAll)
+    return () => {
+      window.removeEventListener('hashchange', onHash)
+      window.removeEventListener('nrl-all-projects', onAll)
+    }
   }, [])
 
   const pool = SCOPES.find((x) => x.id === scope).list
