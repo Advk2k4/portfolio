@@ -229,8 +229,8 @@ export default function EchoSafeDemo() {
         >
           <defs>
             <radialGradient id="glow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#D5F542" stopOpacity="0.35" />
-              <stop offset="100%" stopColor="#D5F542" stopOpacity="0" />
+              <stop offset="0%" stopColor="#FFF3D6" stopOpacity="0.35" />
+              <stop offset="100%" stopColor="#FFF3D6" stopOpacity="0" />
             </radialGradient>
           </defs>
           {[60, 110, 160, 190].map((r) => (
@@ -248,7 +248,7 @@ export default function EchoSafeDemo() {
                 cy={shot.sy}
                 r="260"
                 fill="none"
-                stroke={shot.sound.alert ? '#FF5B23' : 'rgba(255,255,255,0.6)'}
+                stroke={shot.sound.alert ? '#2F6BFF' : 'rgba(255,255,255,0.6)'}
                 strokeWidth="2"
                 vectorEffect="non-scaling-stroke"
                 className="ripple"
@@ -257,7 +257,7 @@ export default function EchoSafeDemo() {
             ))}
 
           {/* headband */}
-          <path d="M120 250 Q200 330 280 250" fill="none" stroke="#D5F542" strokeWidth="6" strokeLinecap="round" opacity="0.8" />
+          <path d="M120 250 Q200 330 280 250" fill="none" stroke="#FFF3D6" strokeWidth="6" strokeLinecap="round" opacity="0.8" />
           {/* head */}
           <ellipse cx={C} cy={C} rx="68" ry="84" fill="#1B1D22" stroke="rgba(255,255,255,0.35)" strokeWidth="2" />
           <path d="M188 118 L200 100 L212 118" fill="#1B1D22" stroke="rgba(255,255,255,0.35)" strokeWidth="2" strokeLinejoin="round" />
@@ -275,15 +275,15 @@ export default function EchoSafeDemo() {
                     cx={m.x}
                     cy={m.y}
                     r="15"
-                    fill={buzzing ? '#FF5B23' : '#0F1013'}
-                    stroke={buzzing ? '#FF5B23' : '#D5F542'}
+                    fill={buzzing ? '#2F6BFF' : '#0B1026'}
+                    stroke={buzzing ? '#2F6BFF' : '#FFF3D6'}
                     strokeWidth="2"
                   />
                   <circle
                     cx={m.x}
                     cy={m.y}
                     r="5.5"
-                    fill="#D5F542"
+                    fill="#FFF3D6"
                     className="mic-dot"
                     style={hit ? { animation: `mic-hit 0.5s ${hit.visualDelay}ms both` } : { opacity: 0.25 }}
                   />
@@ -304,15 +304,15 @@ export default function EchoSafeDemo() {
 
           {shot && (
             <g key={`src-${shot.id}`}>
-              <circle cx={shot.sx} cy={shot.sy} r="10" fill={shot.sound.alert ? '#FF5B23' : '#F5F1E8'} />
-              <circle cx={shot.sx} cy={shot.sy} r="16" fill="none" stroke={shot.sound.alert ? '#FF5B23' : '#F5F1E8'} strokeWidth="1.5" />
+              <circle cx={shot.sx} cy={shot.sy} r="10" fill={shot.sound.alert ? '#2F6BFF' : '#F7F5EF'} />
+              <circle cx={shot.sx} cy={shot.sy} r="16" fill="none" stroke={shot.sound.alert ? '#2F6BFF' : '#F7F5EF'} strokeWidth="1.5" />
             </g>
           )}
         </svg>
       </div>
 
       <div className="mt-3" role="group" aria-label="Or send the sound from a direction">
-        <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.16em] text-white/45">Or pick a direction</p>
+        <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.16em] text-white/60">Or pick a direction</p>
         <div className="grid grid-cols-4 gap-2">
           {DIRECTIONS.map((d) => {
             const on = shot && Math.round(shot.deg) === d.deg
@@ -335,7 +335,7 @@ export default function EchoSafeDemo() {
 
       <dl className="mt-5 divide-y divide-white/10 rounded-2xl bg-black/40 px-4 font-mono text-[13px] tabular-nums" aria-live="polite">
         <div className="grid gap-1.5 py-3 sm:grid-cols-[4.5rem_1fr] sm:items-center sm:gap-3">
-          <dt className="text-white/45">Heard</dt>
+          <dt className="text-white/60">Heard</dt>
           <dd className="flex flex-wrap items-center gap-1.5">
             {!shot && <span className="font-sans text-sm text-white/60">Click around the head to send a sound.</span>}
             {shot &&
@@ -351,7 +351,7 @@ export default function EchoSafeDemo() {
           </dd>
         </div>
         <div className="grid gap-1.5 py-3 sm:grid-cols-[4.5rem_1fr] sm:items-center sm:gap-3">
-          <dt className="text-white/45">Sound</dt>
+          <dt className="text-white/60">Sound</dt>
           <dd>
             <ul className="flex flex-wrap gap-1.5" aria-label="Classes the model knows">
               {CLASSES.map((c) => (
@@ -369,8 +369,8 @@ export default function EchoSafeDemo() {
           </dd>
         </div>
         <div className="grid gap-1.5 py-3 sm:grid-cols-[4.5rem_1fr] sm:items-center sm:gap-3">
-          <dt className="text-white/45">Alert</dt>
-          <dd className={phase === 'alert' && shot?.sound.alert ? 'text-signal' : 'text-white/80'}>
+          <dt className="text-white/60">Alert</dt>
+          <dd className={phase === 'alert' && shot?.sound.alert ? 'text-volt-lit' : 'text-white/80'}>
             {!shot
               ? '-'
               : phase !== 'alert'

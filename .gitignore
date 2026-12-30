@@ -12,3 +12,4 @@ node_modules/
 .serena/
 skills-lock.json
 screenshots/
+__pycache__/

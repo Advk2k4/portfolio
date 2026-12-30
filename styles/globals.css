@@ -3,18 +3,18 @@
 @tailwind utilities;
 
 :root {
-  --paper: #f5f1e8;
-  --ink: #141414;
-  --signal: #ff5b23;
-  --cobalt: #1f45f5;
-  --lime: #d5f542;
-  --night: #0f1013;
+  --paper: #f7f5ef;
+  --ink: #111114;
+  --signal: #1d5eff;
+  --cobalt: #2f6bff;
+  --lime: #fff3d6;
+  --night: #0b1026;
+  --volt: #2f6bff;
+  --volt-lit: #4178ff;
   color-scheme: light;
 }
 
 html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -36,12 +36,18 @@ h4 {
 a,
 button {
   touch-action: manipulation;
-  -webkit-tap-highlight-color: rgba(31, 69, 245, 0.15);
+  -webkit-tap-highlight-color: rgba(47, 107, 255, 0.15);
 }
 
 ::selection {
-  background: var(--lime);
+  background: #cfdcff;
   color: var(--ink);
+}
+
+/* Instrument Serif ships one weight: never fake a bold */
+.font-display {
+  font-synthesis: none;
+  font-weight: 400 !important;
 }
 
 :focus-visible {
@@ -52,7 +58,7 @@ button {
 
 .on-dark :focus-visible,
 .on-dark:focus-visible {
-  outline-color: var(--lime);
+  outline-color: var(--volt-lit);
 }
 
 @layer components {
@@ -65,30 +71,30 @@ button {
   }
 
   /* One button family: solid + outline, both step on hover and press on click */
+  /* One button family. Calm: no bounce, a slow lean on hover. */
   .btn {
     @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold;
-    transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease,
-      box-shadow 0.18s ease;
+    transition: transform 0.35s cubic-bezier(0.65, 0, 0.25, 1), background-color 0.25s ease, color 0.25s ease,
+      border-color 0.25s ease;
     touch-action: manipulation;
   }
   .btn:hover {
-    transform: translateY(-2px);
+    transform: translateY(-1px);
   }
   .btn:active {
-    transform: translateY(1px) scale(0.98);
+    transform: translateY(1px);
   }
   .btn-solid {
     @apply bg-ink text-paper;
-    box-shadow: 4px 4px 0 var(--signal);
   }
   .btn-solid:hover {
-    box-shadow: 6px 6px 0 var(--signal);
+    background: #26262c;
   }
   .btn-outline {
-    @apply border-2 border-ink bg-transparent text-ink;
+    @apply border border-ink/30 bg-transparent text-ink;
   }
   .btn-outline:hover {
-    @apply bg-ink text-paper;
+    @apply border-ink;
   }
 
   .chip {
@@ -234,7 +240,7 @@ button {
 }
 .cursor-dot[data-hover='true'] span {
   transform: scale(1.9);
-  background: rgba(213, 245, 66, 0.55);
+  background: rgba(47, 107, 255, 0.28);
 }
 .cursor-dot[data-down='true'] span {
   transform: scale(0.75);
@@ -279,6 +285,7 @@ button {
   transform: rotate(120deg);
 }
 
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -290,4 +297,128 @@ button {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Night Ride Lab: subtle film grain over dark stages (never over text panels) */
+.grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Night Ride Lab: the one stamped touch */
+.stamp {
+  display: inline-block;
+  transform: rotate(-4deg);
+  border: 2px solid currentColor;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #1e5b4a;
+  opacity: 0.85;
+}
+.stamp-gold {
+  color: #88692f;
+  transform: rotate(3deg);
+}
+
+/* ---------- hero stage ---------- */
+html.plain .hero-stage {
+  display: none;
+}
+/* a small dot on each part of the bike; its name appears on hover, focus or when its card is open */
+.hero-tag {
+  position: absolute;
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 9999px;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  color: #fff3d6;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.hero-tag-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: #fff3d6;
+  box-shadow: 0 0 0 3px rgba(255, 243, 214, 0.22);
+  transition: box-shadow 0.2s, background-color 0.2s;
+}
+.hero-tag-text {
+  position: absolute;
+  left: 100%;
+  padding: 0.3rem 0.7rem;
+  border-radius: 9999px;
+  background: rgba(17, 17, 20, 0.82);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.hero-tag.is-hot .hero-tag-dot {
+  background: #ffffff;
+  box-shadow: 0 0 0 7px rgba(47, 107, 255, 0.6);
+}
+.hero-tag.is-hot .hero-tag-text {
+  opacity: 1;
+  background: #1d5eff;
+  color: #ffffff;
+}
+/* names that go on the left: the front of the bike, and the phone at the edge */
+.hero-tag-about .hero-tag-text,
+.hero-tag-contact .hero-tag-text {
+  left: auto;
+  right: 100%;
+}
+.hero-panel {
+  margin-top: 1rem;
+}
+/* the orbit controls switch touch scrolling off; a vertical swipe must always scroll the page */
+.hero-live * {
+  touch-action: pan-y !important;
+}
+.hero-panel:focus {
+  outline: none;
+  border-radius: 1.5rem;
+}
+@media (max-width: 767px) {
+  .hero-tag {
+    font-size: 0.75rem;
+  }
+  .hero-tag-text {
+    padding: 0.2rem 0.5rem;
+  }
+}
+@media (min-width: 1024px) {
+  .hero-panel {
+    position: absolute;
+    top: 1.25rem;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    width: min(25rem, 36%);
+    margin-top: 0;
+    animation: hero-panel 0.5s 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+}
+@keyframes hero-panel {
+  from {
+    opacity: 0;
+    transform: translateX(1.5rem);
+  }
+}
+
+/* anchors land below the fixed nav pill */
+[id] {
+  scroll-margin-top: 6.5rem;
 }

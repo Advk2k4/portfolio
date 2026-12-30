@@ -8,10 +8,11 @@ import ExperienceSection from '../components/ExperienceSection'
 import SkillsSection from '../components/SkillsSection'
 import ContactSection from '../components/ContactSection'
 import Cursor from '../components/Cursor'
+import CaseStudy from '../components/CaseStudy'
 
-const TITLE = 'Aadvik Mishra · Computer Engineer'
+const TITLE = 'Aadvik Mishra · Embedded and Computer Engineer'
 const DESCRIPTION =
-  'Computer engineer (UMass Amherst ’26) who designs PCBs, writes firmware and trains on-device ML. Creator of EchoSafe, an ear-worn sound-alert wearable for deaf and hard-of-hearing users.'
+  'Embedded and computer engineer (UMass Amherst ’26): firmware, KiCad PCB design and bring-up, sensor integration and on-device ML. Worked on EchoSafe, an ear-worn sound-alert wearable designed for deaf and hard-of-hearing users.'
 const URL = 'https://aadvik.vercel.app'
 const OG_IMAGE = `${URL}/og.png`
 
@@ -63,7 +64,7 @@ const STRUCTURED_DATA = {
       name: 'EchoSafe',
       url: 'https://github.com/Advk2k4/echosafe',
       description:
-        'An ear-worn wearable that tells deaf and hard-of-hearing people what a sound was and which way it came from, using on-device sound classification on an ESP32-S3 and directional haptic alerts. Group senior design capstone; Aadvik Mishra was team lead.',
+        'An ear-worn wearable designed to tell deaf and hard-of-hearing people what a sound was and which way it came from, using on-device sound classification on an ESP32-S3 and directional haptic alerts. Group senior design capstone; Aadvik Mishra built the on-device sound classifier (97.6% on 1,059 labelled audio windows, about 3 ms per forward pass), the KiCad PCB designs and the firmware.',
       creator: { '@id': `${URL}/#person` },
     },
     {
@@ -107,7 +108,7 @@ export default function Home() {
         <meta property="og:image" content={OG_IMAGE} />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
-        <meta property="og:image:alt" content="Aadvik Mishra, computer engineer: hardware, firmware and software" />
+        <meta property="og:image:alt" content="Aadvik Mishra, embedded and computer engineer" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={TITLE} />
         <meta name="twitter:description" content={DESCRIPTION} />
@@ -130,16 +131,19 @@ export default function Home() {
       <main id="main">
         <Hero />
         <AboutSection />
-        <EchoSafeSection />
-        <ProjectsSection />
+        <div id="work">
+          <EchoSafeSection />
+          <ProjectsSection />
+        </div>
         <ExperienceSection />
         <SkillsSection />
         <ContactSection />
       </main>
+      <CaseStudy />
       <footer className="on-dark bg-ink py-8 text-paper">
         <div className="wrap flex flex-wrap items-center justify-between gap-4 font-mono text-xs text-paper/60">
           <p>© 2026 Aadvik Mishra · aadvik.vercel.app</p>
-          <a href="#home" className="inline-flex min-h-[44px] items-center hover:text-lime">
+          <a href="#home" className="inline-flex min-h-[44px] items-center hover:text-paper">
             Back to top ↑
           </a>
         </div>

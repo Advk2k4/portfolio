@@ -1,235 +1,244 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import Image from 'next/image'
+// The hero: editorial type first, then the stage: Aadvik's bike garage, which is the menu. It starts as a
+// still (rendered in Blender from tools/blender, modelled from photos of the real bike),
+// so text and buttons never wait on 3D. On desktop the live scene then fades in over the
+// same picture; phones, reduced motion and save-data load it only when asked. Each thing in
+// the garage opens a card about one section. The menu row under the stage does the same without 3D, and all of
+// it repeats content that is on the page, so plain view can remove the stage.
+
 import dynamic from 'next/dynamic'
-import SignalCanvas from './SignalCanvas'
+import { getImageProps } from 'next/image'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import posterWide from '../assets/hero-wide.jpg'
+import posterTall from '../assets/hero-tall.jpg'
+import usePlainView from '../lib/usePlainView'
+import { openCase } from '../lib/caseStudies'
+import StopPanel from './hero/StopPanel'
+import { STOPS } from './hero/stops'
 
-const DriveMode = dynamic(() => import('./DriveMode'), { ssr: false })
+const BikeScene = dynamic(() => import('./hero/BikeScene'), { ssr: false })
 
-const LINKS = [
-  { label: 'GitHub', href: 'https://github.com/Advk2k4', external: true },
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/aadvikm', external: true },
-  { label: 'Email', href: 'mailto:aadvikmishra7@gmail.com' },
-]
-
-// Parts on the 3D board, also offered as plain links for keyboard and screen-reader users.
-const BOARD_LINKS = [
-  { label: 'EchoSafe', href: '#echosafe' },
-  { label: 'MicroVibe', href: '#p-microvibe' },
-  { label: 'TinyTemp', href: '#p-tinytemp' },
-  { label: 'Digit recognition on an FPGA', href: '#p-digit' },
-  { label: '3×3 mesh network-on-chip', href: '#p-noc' },
-]
-
-const PHOTO_URL = '/_next/image?url=%2FAadvik.jpeg&w=640&q=80'
-
-function BouncyName({ text }) {
+function Poster() {
+  const common = { alt: '', sizes: '(min-width: 1280px) 1216px, calc(100vw - 2rem)', quality: 82 }
+  const { props: wide } = getImageProps({ ...common, src: posterWide, priority: true })
+  const { props: tall } = getImageProps({ ...common, src: posterTall, priority: true })
   return (
-    <span aria-hidden="true" className="block">
-      {text.split('').map((ch, i) => (
-        <span
-          key={i}
-          className="inline-block transition-[transform,color] duration-200 ease-out hover:-translate-y-[0.08em] hover:text-signal"
-        >
-          {ch}
-        </span>
-      ))}
-    </span>
+    <picture>
+      <source media="(min-width: 768px)" srcSet={wide.srcSet} sizes={wide.sizes} width={wide.width} height={wide.height} />
+      <img {...tall} alt="" className="absolute inset-0 h-full w-full object-cover" />
+    </picture>
   )
 }
 
-function Sticker() {
+const media = (q) => window.matchMedia(q).matches
+
+function hasWebGL() {
+  try {
+    return Boolean(document.createElement('canvas').getContext('webgl2'))
+  } catch (e) {
+    return false
+  }
+}
+
+function Stage() {
+  const [plain] = usePlainView()
+  const [mode, setMode] = useState('poster') // poster, loading, live, or none (no WebGL)
+  const [still, setStill] = useState(false)
+  const [active, setActive] = useState(null)
+  const [hot, setHot] = useState(null)
+  const [running, setRunning] = useState(true)
+  const stage = useRef(null)
+  const panel = useRef(null)
+  const opener = useRef(null)
+  const dots = useRef([])
+  const [turned, setTurned] = useState(false)
+  const [resets, setResets] = useState(0)
+  const [role, setRole] = useState(0) // which milestone the mirror shows
+  const [drawer, setDrawer] = useState(0) // which drawer of the tool chest is out
+  const onTurned = useCallback(() => setTurned(true), [])
+
+  const load = useCallback(() => setMode((m) => (m !== 'poster' ? m : hasWebGL() ? 'loading' : 'none')), [])
+
+  useEffect(() => {
+    if (plain) {
+      setMode('poster')
+      setActive(null)
+      return undefined
+    }
+    const calm = media('(prefers-reduced-motion: reduce)')
+    setStill(calm)
+    const saveData = navigator.connection && navigator.connection.saveData
+    if (calm || saveData || !media('(min-width: 1024px) and (pointer: fine)')) return undefined
+    let idle
+    const ric = window.requestIdleCallback
+    const start = () => {
+      idle = ric ? ric(load, { timeout: 2500 }) : setTimeout(load, 800)
+    }
+    if (document.readyState === 'complete') start()
+    else window.addEventListener('load', start, { once: true })
+    return () => {
+      window.removeEventListener('load', start)
+      if (ric) window.cancelIdleCallback(idle)
+      else clearTimeout(idle)
+    }
+  }, [plain, load])
+
+  // draw only while the stage is on screen and the tab is visible
+  useEffect(() => {
+    if (!stage.current) return undefined
+    let on = true
+    const update = () => setRunning(on && document.visibilityState === 'visible')
+    const io = new IntersectionObserver(([e]) => {
+      on = e.isIntersecting
+      update()
+    })
+    io.observe(stage.current)
+    document.addEventListener('visibilitychange', update)
+    return () => {
+      io.disconnect()
+      document.removeEventListener('visibilitychange', update)
+    }
+  }, [])
+
+  const open = useCallback((id, from) => {
+    load()
+    if (from) opener.current = from
+    setHot(null)
+    setTurned(false)
+    setRole(0)
+    setDrawer(0)
+    setActive(id)
+  }, [load])
+
+  const close = useCallback(() => {
+    setTurned(false)
+    setActive(null)
+    if (opener.current) opener.current.focus({ preventScroll: true })
+    opener.current = null
+  }, [])
+
+  useEffect(() => {
+    if (!active) return undefined
+    if (panel.current) panel.current.focus({ preventScroll: true })
+    const key = (e) => {
+      if (e.key === 'Escape' && !document.querySelector('[aria-modal="true"]')) close()
+    }
+    window.addEventListener('keydown', key)
+    // on small screens the card sits under the picture, which gets shorter so that both are in view
+    if (!media('(min-width: 1024px)') && stage.current) stage.current.scrollIntoView({ block: 'start' })
+    return () => window.removeEventListener('keydown', key)
+  }, [active, close])
+
+  const live = mode === 'live'
+  const lit = hot || active
+  const onReady = useCallback(() => setMode('live'), [])
+  // hover and keyboard focus, on a dot or on a button below, all light the same part
+  const light = (id) => ({
+    onPointerEnter: () => setHot(id),
+    onPointerLeave: () => setHot(null),
+    onFocus: (e) => e.currentTarget.matches(':focus-visible') && setHot(id),
+    onBlur: () => setHot(null),
+  })
   return (
-    <div className="sticker relative aspect-square w-full">
-      <svg viewBox="0 0 200 200" className="ring-spin absolute inset-0 h-full w-full" aria-hidden="true">
-        <defs>
-          <path id="ring" d="M100,100 m-88,0 a88,88 0 1,1 176,0 a88,88 0 1,1 -176,0" />
-        </defs>
-        <circle cx="100" cy="100" r="99" fill="#D5F542" stroke="#141414" strokeWidth="2" />
-        <text className="font-mono" fontSize="10.5" letterSpacing="2.4" fill="#141414">
-          <textPath href="#ring">EMBEDDED · FIRMWARE · HARDWARE · VLSI · MACHINE LEARNING · SOFTWARE ·</textPath>
-        </text>
-      </svg>
-      <div className="absolute inset-[13%] overflow-hidden rounded-full border-2 border-ink bg-cream">
-        <Image src="/Aadvik.jpeg" alt="Portrait of Aadvik Mishra" fill priority sizes="(max-width: 768px) 66vw, 340px" className="object-cover" />
+    <div className="hero-stage wrap">
+      <div className="relative">
+        <div
+          ref={stage}
+          role="group"
+          aria-label="A dim workshop with a lit sign, Aadvik's Bike Garage: a matte black retro motorcycle, a red tool chest, a workbench with six job sheets pinned above it, and a wall phone. Each opens a section of this site; the buttons below do the same."
+          className={`relative scroll-mt-20 overflow-hidden rounded-[2rem] bg-navy md:aspect-[16/9] lg:aspect-[2/1] ${active ? 'aspect-[4/3]' : 'aspect-[4/5]'}`}
+        >
+          <Poster />
+          {mode !== 'poster' && mode !== 'none' && (
+            <div data-live={live ? '' : undefined} className={`hero-live absolute inset-0 transition-opacity duration-1000 ${live ? 'opacity-100' : 'opacity-0'}`}>
+              <div aria-hidden="true" className={`absolute inset-0 ${hot ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'}`}>
+                <BikeScene active={active} hot={hot || active} setHot={setHot} onPick={open} onReady={onReady} still={still} running={running} dots={dots} resets={resets} onTurned={onTurned} role={role} drawer={drawer} onDrawer={setDrawer} onSheet={openCase} />
+              </div>
+              {/* a dot on each thing; its name shows on hover or focus, and lights the matching button below */}
+              <div className="pointer-events-none absolute inset-0">
+                {STOPS.map((s, i) => (
+                  <div key={s.id} ref={(el) => { dots.current[i] = el }} className="absolute left-0 top-0" style={{ visibility: 'hidden' }}>
+                    <button
+                      type="button"
+                      aria-label={`${s.label}, ${s.where}`}
+                      aria-pressed={active === s.id}
+                      onClick={(e) => open(s.id, e.currentTarget)}
+                      {...light(s.id)}
+                      className={`hero-tag hero-tag-${s.id} ${lit === s.id ? 'is-hot' : ''}`}
+                    >
+                      <span className="hero-tag-dot" />
+                      <span className="hero-tag-text">{s.label}</span>
+                    </button>
+                  </div>
+                ))}
+              </div>
+              {turned && (
+                <button type="button" onClick={() => { setTurned(false); setResets((n) => n + 1) }} className="absolute left-5 top-5 min-h-[2.75rem] rounded-full border border-flood/20 bg-shack/60 px-4 text-sm text-flood/90 backdrop-blur-sm hover:bg-shack/80">
+                  Reset view
+                </button>
+              )}
+            </div>
+          )}
+          {!live && mode !== 'none' && (
+            <button type="button" onClick={load} disabled={mode === 'loading'} className="absolute bottom-5 left-1/2 min-h-[2.75rem] -translate-x-1/2 whitespace-nowrap rounded-full border border-flood/25 bg-shack/80 px-5 text-sm font-semibold text-flood backdrop-blur-sm lg:left-6 lg:translate-x-0">
+              {mode === 'loading' ? 'Opening the garage…' : 'Step into the garage'}
+            </button>
+          )}
+          {live && !active && (
+            <p className="pointer-events-none absolute bottom-5 left-0 right-0 text-center text-sm text-flood/85 lg:left-7 lg:text-left">Drag to look round the garage. Pick a dot, or the thing itself.</p>
+          )}
+        </div>
+        {active && <StopPanel key={active} id={active} onClose={close} panelRef={panel} role={role} setRole={setRole} drawer={drawer} setDrawer={setDrawer} />}
+      </div>
+      <div role="group" aria-label="Explore the garage" className="mt-4 flex flex-wrap gap-2">
+        {STOPS.map((s) => (
+          <button
+            key={s.id}
+            type="button"
+            data-stop={s.id}
+            aria-pressed={active === s.id}
+            onClick={(e) => (active === s.id ? close() : open(s.id, e.currentTarget))}
+            {...light(s.id)}
+            className={`min-h-[2.75rem] rounded-full border px-4 text-left text-sm transition-colors ${active === s.id ? 'border-ink bg-ink text-paper' : hot === s.id ? 'border-ink' : 'border-ink/20'}`}
+          >
+            <span className="font-semibold">{s.label}</span>
+            <span className={`ml-2 hidden sm:inline ${active === s.id ? 'text-paper/70' : 'text-muted'}`}>{s.where}</span>
+          </button>
+        ))}
       </div>
     </div>
   )
 }
 
 export default function Hero() {
-  const [paused, setPaused] = useState(false)
-  // 'pending' until we know if 3D can run, then 'on' or 'off' (2D fallback)
-  const [three, setThree] = useState('pending')
-  const [driving, setDriving] = useState(false)
-  const [fonts, setFonts] = useState(null)
-  const stageRef = useRef(null)
-  const apiRef = useRef(null)
-  const monoProbe = useRef(null)
-  const displayProbe = useRef(null)
-
-  useEffect(() => {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    let cancelled = false
-    let idle = 0
-    const start = async () => {
-      const mod = await import('./BoardScene')
-      if (cancelled) return
-      if (!mod.supportsWebGL()) return setThree('off')
-      await document.fonts.ready
-      if (cancelled || !stageRef.current) return
-      const f = {
-        mono: getComputedStyle(monoProbe.current).fontFamily,
-        display: getComputedStyle(displayProbe.current).fontFamily,
-      }
-      setFonts(f)
-      try {
-        apiRef.current = mod.createBoardScene(stageRef.current, {
-          mode: 'hero',
-          fonts: f,
-          photoUrl: PHOTO_URL,
-          onSelect: (p) => {
-            window.location.hash = p.anchor
-          },
-        })
-        setThree('on')
-      } catch (e) {
-        setThree('off')
-      }
-    }
-    if (reduce) {
-      setThree('off')
-    } else {
-      const ric = window.requestIdleCallback || ((cb) => setTimeout(cb, 250))
-      idle = ric(() => start(), { timeout: 1500 })
-    }
-    return () => {
-      cancelled = true
-      if (window.cancelIdleCallback && idle) window.cancelIdleCallback(idle)
-      apiRef.current && apiRef.current.dispose()
-      apiRef.current = null
-    }
-  }, [])
-
-  useEffect(() => {
-    apiRef.current && apiRef.current.setPaused(paused || driving)
-  }, [paused, driving])
-
-  const closeDrive = useCallback(() => setDriving(false), [])
-  const on = three === 'on'
-
   return (
-    <section id="home" className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-paper pt-24">
-      {/* used to read the site's font names for the 3D labels */}
-      <span ref={monoProbe} aria-hidden="true" className="pointer-events-none absolute font-mono opacity-0" />
-      <span ref={displayProbe} aria-hidden="true" className="pointer-events-none absolute font-display opacity-0" />
-
-      {!on && (
-        <SignalCanvas
-          paused={paused}
-          className="absolute inset-0 -z-20 h-full w-full [mask-image:linear-gradient(180deg,transparent_45%,#000_80%)] md:[mask-image:linear-gradient(90deg,transparent_34%,rgba(0,0,0,0.6)_52%,#000_70%)]"
-        />
-      )}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-b from-transparent to-paper" />
-
-      <div className="wrap grid flex-1 items-center gap-10 pb-16 pt-6 md:grid-cols-[1fr_1.1fr] md:gap-6">
-        <div>
-          <p className="enter chip mb-7 border-ink bg-paper" style={{ '--d': '0ms' }}>
-            <span className="mr-2 inline-block h-2 w-2 rounded-full bg-[#2BB24C]" aria-hidden="true" />
-            Open to full-time roles
-          </p>
-
-          <h1
-            aria-label="Aadvik Mishra"
-            translate="no"
-            className="enter font-display text-[clamp(4rem,19vw,8.5rem)] font-extrabold leading-[0.86] tracking-[-0.04em] md:text-[clamp(4rem,9.5vw,8.5rem)]"
-            style={{ '--d': '80ms' }}
-          >
-            <BouncyName text="Aadvik" />
-            <BouncyName text="Mishra" />
+    <section id="home" className="pb-16 pt-28 sm:pb-24 sm:pt-36">
+      <div className="wrap">
+        <p className="enter kicker text-muted" style={{ '--d': '0ms' }}>
+          Embedded systems · Firmware · Hardware
+        </p>
+        <div className="mt-6 grid items-end gap-8 lg:grid-cols-[1.35fr_1fr]">
+          <h1 className="enter font-display text-[clamp(4rem,13vw,11rem)] leading-[0.86] tracking-[-0.025em]" style={{ '--d': '60ms' }}>
+            Aadvik Mishra
           </h1>
-
-          <p className="enter mt-6 max-w-md text-xl leading-snug text-ink sm:text-2xl" style={{ '--d': '160ms' }}>
-            Computer engineer. I build the hardware, the firmware, and the software around it.
-          </p>
-
-          <div className="enter mt-9 flex flex-wrap items-center gap-3" style={{ '--d': '240ms' }}>
-            <a href="#echosafe" className="btn btn-solid">
-              See my work
-              <span aria-hidden="true">↓</span>
-            </a>
-            <a href="/AadvikMishra_Resume.pdf" target="_blank" rel="noopener noreferrer" className="btn btn-outline bg-paper">
-              Download résumé
-            </a>
-          </div>
-
-          <ul className="enter mt-5 flex flex-wrap gap-2" style={{ '--d': '300ms' }} aria-label="Find me online">
-            {LINKS.map((l) => (
-              <li key={l.label}>
-                <a
-                  href={l.href}
-                  {...(l.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-ink/15 bg-cream px-4 text-sm font-semibold text-ink transition-[transform,background-color] duration-150 hover:-translate-y-0.5 hover:bg-ink hover:text-paper"
-                >
-                  {l.label}
-                  {l.external && <span aria-hidden="true">↗</span>}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="enter relative mx-auto w-full max-w-[640px]" style={{ '--d': '200ms' }}>
-          <div className="relative aspect-[4/3] w-full md:aspect-square">
-            {/* 2D sticker: shown until the 3D board is ready, and kept when 3D can't run */}
-            <div
-              className={`absolute inset-0 flex items-center justify-center transition-opacity duration-700 ${on ? 'pointer-events-none opacity-0' : 'opacity-100'}`}
-              aria-hidden={on}
-            >
-              <div className="w-[min(82vw,360px)] md:w-[78%] md:max-w-[440px]">
-                <Sticker />
-              </div>
+          <div className="enter pb-2 lg:pb-5" style={{ '--d': '140ms' }}>
+            <p className="max-w-md text-xl leading-snug text-ink/80">
+              Embedded engineer. I build devices from the board up: firmware, PCBs and the model that runs on them.
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <a href="#work" className="btn btn-solid">
+                View projects
+              </a>
+              <a href="/AadvikMishra_Resume.pdf" target="_blank" rel="noopener noreferrer" className="btn btn-outline">
+                Resume
+              </a>
             </div>
-            {/* 3D board */}
-            <div
-              ref={stageRef}
-              role="img"
-              aria-label="A 3D circuit board with Aadvik's projects as parts: EchoSafe, MicroVibe, TinyTemp, an FPGA and a network-on-chip, with his photo in the middle. Drag to turn it; click a part to jump to that project."
-              className={`absolute inset-0 transition-opacity duration-700 ${on ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
-            />
+            <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.16em] text-muted">B.S. Computer Engineering · UMass Amherst ’26</p>
           </div>
-
-          {on && (
-            <div className="enter mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 md:-mt-6">
-              <button type="button" onClick={() => setDriving(true)} className="btn btn-solid min-h-[44px] px-5 text-sm">
-                <span aria-hidden="true">🕹️</span> Drive around
-              </button>
-              <p className="font-mono text-xs text-muted">drag to turn · click a part</p>
-            </div>
-          )}
-          <ul className="sr-only" aria-label="Projects on the board">
-            {BOARD_LINKS.map((l) => (
-              <li key={l.href}>
-                <a href={l.href}>{l.label}</a>
-              </li>
-            ))}
-          </ul>
         </div>
       </div>
-
-      <button
-        type="button"
-        onClick={() => setPaused((p) => !p)}
-        aria-pressed={paused}
-        aria-label={paused ? 'Play background animation' : 'Pause background animation'}
-        title={paused ? 'Play background animation' : 'Pause background animation'}
-        className="absolute bottom-5 right-4 hidden h-11 w-11 items-center justify-center rounded-full text-ink/45 transition-colors hover:bg-cream hover:text-ink motion-safe:flex sm:right-6"
-      >
-        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-          {paused ? <path d="M3 1.5v11l9-5.5z" fill="currentColor" /> : <path d="M3 1.5h3v11H3zM8 1.5h3v11H8z" fill="currentColor" />}
-        </svg>
-      </button>
-
-      {driving && fonts && <DriveMode fonts={fonts} onClose={closeDrive} />}
+      <div className="enter mt-12 sm:mt-16" style={{ '--d': '220ms' }}>
+        <Stage />
+      </div>
     </section>
   )
 }

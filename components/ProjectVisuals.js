@@ -11,10 +11,10 @@ export function Spectrum() {
     <div className="relative h-full w-full bg-ink p-5">
       <svg viewBox="0 0 480 200" preserveAspectRatio="none" className="h-full w-full" aria-hidden="true">
         {bars.map((h, i) => (
-          <rect key={i} x={i * 10 + 1} y={200 - h * 2} width="7" height={h * 2} rx="2" fill={i === 30 ? '#FF5B23' : 'rgba(245,241,232,0.28)'} />
+          <rect key={i} x={i * 10 + 1} y={200 - h * 2} width="7" height={h * 2} rx="2" fill={i === 30 ? '#2F6BFF' : 'rgba(245,241,232,0.28)'} />
         ))}
         <g className="transition-transform duration-700 ease-out group-hover:-translate-x-[110px]">
-          <line x1="305" x2="305" y1="0" y2="200" stroke="#D5F542" strokeWidth="2" strokeDasharray="5 5" />
+          <line x1="305" x2="305" y1="0" y2="200" stroke="#FFF3D6" strokeWidth="2" strokeDasharray="5 5" />
         </g>
       </svg>
       <p className="absolute right-5 top-4 font-mono text-[11px] text-paper/70">speed line 56.5 Hz</p>
@@ -38,10 +38,10 @@ export function Mesh() {
           </g>
         ))}
         {nodes.map(([x, y], i) => (
-          <rect key={`n${i}`} x={x - 14} y={y - 14} width="28" height="28" rx="6" fill="#141414" stroke="#F5F1E8" strokeWidth="2" />
+          <rect key={`n${i}`} x={x - 14} y={y - 14} width="28" height="28" rx="6" fill="#111114" stroke="#F7F5EF" strokeWidth="2" />
         ))}
-        <circle r="6" fill="#D5F542" className="packet packet-a" cx="90" cy="40" />
-        <circle r="6" fill="#FF5B23" className="packet packet-b" cx="390" cy="160" />
+        <circle r="6" fill="#FFF3D6" className="packet packet-a" cx="90" cy="40" />
+        <circle r="6" fill="#2F6BFF" className="packet packet-b" cx="390" cy="160" />
       </svg>
     </div>
   )
@@ -62,10 +62,10 @@ export function Eeg() {
     <div className="relative h-full w-full bg-lime p-5">
       <svg viewBox="0 0 480 200" preserveAspectRatio="none" className="h-full w-full" aria-hidden="true">
         {paths.map((d, i) => (
-          <path key={i} d={d} fill="none" stroke="#141414" strokeWidth="1.6" opacity={0.75} />
+          <path key={i} d={d} fill="none" stroke="#111114" strokeWidth="1.6" opacity={0.75} />
         ))}
         <g className="origin-[312px_98px] scale-y-[0.35] transition-transform duration-300 ease-out group-hover:scale-y-100">
-          <path d="M306,98 L312,60 L318,130 L324,98" fill="none" stroke="#FF5B23" strokeWidth="3" strokeLinejoin="round" />
+          <path d="M306,98 L312,60 L318,130 L324,98" fill="none" stroke="#2F6BFF" strokeWidth="3" strokeLinejoin="round" />
         </g>
       </svg>
       <p className="absolute right-5 top-4 font-mono text-[11px] text-ink/70">2 of 1,001 samples</p>
@@ -79,22 +79,22 @@ export function Layout() {
   return (
     <div className="relative h-full w-full bg-[#F1EEE6] p-5">
       <svg viewBox="0 0 480 200" className="h-full w-full" aria-hidden="true">
-        <rect x="10" y="14" width="460" height="16" fill="#1F45F5" opacity="0.85" />
-        <rect x="10" y="170" width="460" height="16" fill="#1F45F5" opacity="0.85" />
+        <rect x="10" y="14" width="460" height="16" fill="#2F6BFF" opacity="0.85" />
+        <rect x="10" y="170" width="460" height="16" fill="#2F6BFF" opacity="0.85" />
         {cells.map((c) => (
           <g key={c} transform={`translate(${20 + c * 115} 0)`}>
             <rect x="0" y="44" width="95" height="38" fill="#2BB24C" opacity="0.55" />
-            <rect x="0" y="118" width="95" height="38" fill="#D5F542" opacity="0.9" />
+            <rect x="0" y="118" width="95" height="38" fill="#FFF3D6" opacity="0.9" />
             {[20, 45, 70].map((x) => (
-              <rect key={x} x={x} y="36" width="7" height="128" fill="#FF5B23" opacity="0.85" />
+              <rect key={x} x={x} y="36" width="7" height="128" fill="#2F6BFF" opacity="0.85" />
             ))}
             {[8, 33, 58, 83].map((x) => (
               <g key={x}>
-                <rect x={x} y="56" width="6" height="6" fill="#141414" />
-                <rect x={x} y="132" width="6" height="6" fill="#141414" />
+                <rect x={x} y="56" width="6" height="6" fill="#111114" />
+                <rect x={x} y="132" width="6" height="6" fill="#111114" />
               </g>
             ))}
-            <rect x="6" y="94" width="85" height="10" fill="#1F45F5" opacity="0.55" className="transition-opacity duration-300 group-hover:opacity-100" />
+            <rect x="6" y="94" width="85" height="10" fill="#2F6BFF" opacity="0.55" className="transition-opacity duration-300 group-hover:opacity-100" />
           </g>
         ))}
       </svg>
@@ -109,14 +109,14 @@ export function Code() {
   return (
     <div className="relative flex h-full w-full items-center justify-center bg-ink p-5 font-mono text-[12px] leading-relaxed sm:text-[13px]">
       <div className="w-full max-w-[22rem] rounded-xl border border-white/15 bg-white/[0.04] p-4">
-        <p className="text-white/40">// Unit 4 · Pointers</p>
+        <p className="text-white/60">// Unit 4 · Pointers</p>
         <p>
-          <span className="text-signal">int</span> <span className="text-paper">x = </span>
+          <span className="text-[#6B93FF]">int</span> <span className="text-paper">x = </span>
           <span className="text-lime">42</span>
           <span className="text-paper">;</span>
         </p>
         <p>
-          <span className="text-signal">int</span> <span className="text-paper">*p = &amp;x;</span>
+          <span className="text-[#6B93FF]">int</span> <span className="text-paper">*p = &amp;x;</span>
         </p>
         <p className="text-paper">
           printf(<span className="text-lime">"%d"</span>, *p);
@@ -124,7 +124,7 @@ export function Code() {
         </p>
         <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-3 text-[11px]">
           <span className="text-white/60">53 lessons · 11 units</span>
-          <span className="rounded-full bg-signal px-2 py-0.5 text-ink transition-transform duration-300 group-hover:scale-110">🔥 streak</span>
+          <span className="rounded-full bg-signal px-2 py-0.5 text-white transition-transform duration-300 group-hover:scale-110">🔥 streak</span>
         </div>
       </div>
     </div>
@@ -141,7 +141,7 @@ export function Route() {
     { m: 'Cab', t: '22 min', c: '≈ ₹260', tag: 'Fastest' },
   ]
   return (
-    <div className="relative grid h-full w-full grid-cols-[1fr_1.1fr] gap-3 bg-[#EDE7DA] p-4 pt-14">
+    <div className="relative grid h-full w-full grid-cols-[1fr_1.1fr] gap-3 bg-[#EEEAE0] p-4 pt-14">
       <ul className="flex flex-col justify-center gap-2">
         {modes.map((o, i) => (
           <li
@@ -164,19 +164,19 @@ export function Route() {
         {[40, 100, 160, 210].map((x) => (
           <line key={x} x1={x} x2={x - 12} y1="0" y2="180" stroke="#E3DCCD" strokeWidth="6" />
         ))}
-        <path d="M60 30 C 80 70, 70 100, 120 110 S 170 150, 190 155" fill="none" stroke="#1F45F5" strokeWidth="5" strokeLinecap="round" />
+        <path d="M60 30 C 80 70, 70 100, 120 110 S 170 150, 190 155" fill="none" stroke="#2F6BFF" strokeWidth="5" strokeLinecap="round" />
         <path
           d="M60 30 C 80 70, 70 100, 120 110 S 170 150, 190 155"
           fill="none"
-          stroke="#D5F542"
+          stroke="#FFF3D6"
           strokeWidth="5"
           strokeLinecap="round"
           strokeDasharray="300"
           strokeDashoffset="300"
           className="transition-[stroke-dashoffset] duration-1000 ease-out group-hover:[stroke-dashoffset:0]"
         />
-        <circle cx="60" cy="30" r="7" fill="#141414" />
-        <rect x="183" y="148" width="14" height="14" fill="#141414" />
+        <circle cx="60" cy="30" r="7" fill="#111114" />
+        <rect x="183" y="148" width="14" height="14" fill="#111114" />
       </svg>
     </div>
   )
@@ -186,7 +186,7 @@ export function Queue() {
   // Medway: a live clinic queue.
   return (
     <div className="relative flex h-full w-full items-center justify-center bg-[#DDE6FF] p-5 pt-12">
-      <div className="w-full max-w-[18rem] rounded-2xl border-2 border-ink bg-paper p-4 shadow-[4px_4px_0_#1F45F5]">
+      <div className="w-full max-w-[18rem] rounded-2xl border-2 border-ink bg-paper p-4 shadow-[4px_4px_0_#2F6BFF]">
         <p className="font-mono text-[11px] uppercase tracking-wider text-muted">Now serving</p>
         <p className="font-display text-3xl font-extrabold">A12</p>
         <div className="mt-3 flex items-center gap-1.5" aria-hidden="true">
@@ -194,7 +194,7 @@ export function Queue() {
             <span
               key={n}
               className={`flex h-8 flex-1 items-center justify-center rounded-lg font-mono text-[11px] transition-colors duration-300 ${
-                i === 3 ? 'bg-signal font-semibold text-ink' : i === 0 ? 'bg-ink text-paper' : 'bg-cream group-hover:bg-lime'
+                i === 3 ? 'bg-signal font-semibold text-white' : i === 0 ? 'bg-ink text-paper' : 'bg-cream group-hover:bg-lime'
               }`}
             >
               {n}
@@ -257,13 +257,13 @@ export function Pins() {
         <path d="M0 120 C 120 90, 200 160, 300 110 S 440 80, 480 100" fill="none" stroke="#fff" strokeWidth="14" />
         <path d="M230 0 L 250 200" stroke="#fff" strokeWidth="10" />
         {[30, 55, 80].map((r) => (
-          <circle key={r} cx="240" cy="105" r={r} fill="none" stroke="#FF5B23" strokeOpacity="0.35" strokeWidth="2" className="origin-[240px_105px] transition-transform duration-700 group-hover:scale-125" />
+          <circle key={r} cx="240" cy="105" r={r} fill="none" stroke="#2F6BFF" strokeOpacity="0.35" strokeWidth="2" className="origin-[240px_105px] transition-transform duration-700 group-hover:scale-125" />
         ))}
-        <circle cx="240" cy="105" r="9" fill="#1F45F5" stroke="#fff" strokeWidth="3" />
+        <circle cx="240" cy="105" r="9" fill="#2F6BFF" stroke="#fff" strokeWidth="3" />
         {pins.map(([x, y], i) => (
           <g key={i} className="transition-transform duration-300 group-hover:-translate-y-1" style={{ transitionDelay: `${i * 50}ms` }}>
-            <path d={`M${x} ${y} c -10 -12 -14 -18 -14 -24 a 14 14 0 1 1 28 0 c 0 6 -4 12 -14 24 z`} fill="#141414" />
-            <circle cx={x} cy={y - 24} r="5" fill="#D5F542" />
+            <path d={`M${x} ${y} c -10 -12 -14 -18 -14 -24 a 14 14 0 1 1 28 0 c 0 6 -4 12 -14 24 z`} fill="#111114" />
+            <circle cx={x} cy={y - 24} r="5" fill="#FFF3D6" />
           </g>
         ))}
       </svg>
@@ -276,16 +276,16 @@ export function Walk() {
   return (
     <div className="relative h-full w-full bg-night p-5">
       <svg viewBox="0 0 480 200" className="h-full w-full" aria-hidden="true">
-        <rect x="60" y="30" width="90" height="50" rx="8" fill="#1F45F5" />
-        <rect x="300" y="110" width="110" height="60" rx="8" fill="#FF5B23" />
-        <text x="105" y="60" textAnchor="middle" className="font-mono" fontSize="13" fill="#F5F1E8">ILC</text>
-        <text x="355" y="145" textAnchor="middle" className="font-mono" fontSize="13" fill="#141414">ISB</text>
+        <rect x="60" y="30" width="90" height="50" rx="8" fill="#2F6BFF" />
+        <rect x="300" y="110" width="110" height="60" rx="8" fill="#2F6BFF" />
+        <text x="105" y="60" textAnchor="middle" className="font-mono" fontSize="13" fill="#F7F5EF">ILC</text>
+        <text x="355" y="145" textAnchor="middle" className="font-mono" fontSize="13" fill="#111114">ISB</text>
         <path d="M150 55 H 300 V 125" fill="none" stroke="rgba(245,241,232,0.35)" strokeWidth="3" strokeDasharray="6 8" />
-        <circle cx="150" cy="51" r="7" fill="#D5F542" className="walker walker-a" />
-        <circle cx="160" cy="59" r="7" fill="#F5F1E8" className="walker walker-b" />
+        <circle cx="150" cy="51" r="7" fill="#FFF3D6" className="walker walker-a" />
+        <circle cx="160" cy="59" r="7" fill="#F7F5EF" className="walker walker-b" />
         <g transform="translate(420 22)">
-          <path d="M18 2 L32 8 V20 C32 30 25 36 18 39 C11 36 4 30 4 20 V8 Z" fill="#D5F542" />
-          <path d="M11 20 l5 5 l9 -10" fill="none" stroke="#141414" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M18 2 L32 8 V20 C32 30 25 36 18 39 C11 36 4 30 4 20 V8 Z" fill="#FFF3D6" />
+          <path d="M11 20 l5 5 l9 -10" fill="none" stroke="#111114" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
         </g>
       </svg>
     </div>
@@ -308,7 +308,7 @@ export function Thermo() {
         <rect x="303" y="48" width="22" height="10" fill="#9EF0FF" />
         <rect x="385" y="70" width="50" height="60" rx="6" fill="#1A1A1A" />
         <text x="410" y="105" textAnchor="middle" className="font-mono" fontSize="11" fill="#9CA3AF">t85</text>
-        <circle cx="410" cy="160" r="9" fill="#5B1A10" className="transition-[fill] duration-300 group-hover:fill-[#FF5B23]" />
+        <circle cx="410" cy="160" r="9" fill="#5B1A10" className="transition-[fill] duration-300 group-hover:fill-[#2F6BFF]" />
       </svg>
     </div>
   )
@@ -323,7 +323,7 @@ export function Digit() {
       <svg viewBox="0 0 480 170" className="h-full w-full" aria-hidden="true">
         {seven.map((row, r) =>
           row.split('').map((v, c) => (
-            <rect key={`${r}-${c}`} x={30 + c * 18} y={10 + r * 18} width="16" height="16" rx="2" fill={v === '1' ? '#D5F542' : 'rgba(245,241,232,0.08)'} />
+            <rect key={`${r}-${c}`} x={30 + c * 18} y={10 + r * 18} width="16" height="16" rx="2" fill={v === '1' ? '#FFF3D6' : 'rgba(245,241,232,0.08)'} />
           ))
         )}
         <path d="M200 82 H 240 M 232 74 L 240 82 L 232 90" stroke="rgba(245,241,232,0.5)" strokeWidth="3" fill="none" />
@@ -335,7 +335,7 @@ export function Digit() {
               width="14"
               height={s * 130}
               rx="3"
-              fill={i === 7 ? '#FF5B23' : 'rgba(245,241,232,0.3)'}
+              fill={i === 7 ? '#2F6BFF' : 'rgba(245,241,232,0.3)'}
               className={i === 7 ? 'origin-bottom transition-transform duration-500 [transform-box:fill-box] scale-y-75 group-hover:scale-y-100' : ''}
             />
             <text x={269 + i * 20} y="166" textAnchor="middle" className="font-mono" fontSize="10" fill="rgba(245,241,232,0.6)">
@@ -361,10 +361,10 @@ export function Ecg() {
         {[50, 100, 150].map((y) => (
           <line key={y} x1="0" x2="480" y1={y} y2={y} stroke="rgba(255,91,35,0.12)" />
         ))}
-        <path d={d} fill="none" stroke="#FF5B23" strokeWidth="3" strokeLinejoin="round" className="ecg-line" />
+        <path d={d} fill="none" stroke="#2F6BFF" strokeWidth="3" strokeLinejoin="round" className="ecg-line" />
       </svg>
       <p className="absolute right-5 top-4 flex items-center gap-2 font-mono text-sm text-lime">
-        <span className="beat inline-block text-signal">♥</span> BPM
+        <span className="beat inline-block text-volt-lit">♥</span> BPM
       </p>
     </div>
   )
@@ -393,16 +393,16 @@ export function Hand() {
   return (
     <div className="relative h-full w-full bg-[#F1EEE6] p-5">
       <svg viewBox="0 0 480 200" className="h-full w-full" aria-hidden="true">
-        <rect x="100" y="20" width="190" height="170" rx="12" fill="none" stroke="#1F45F5" strokeWidth="2" strokeDasharray="6 6" />
+        <rect x="100" y="20" width="190" height="170" rx="12" fill="none" stroke="#2F6BFF" strokeWidth="2" strokeDasharray="6 6" />
         {chains.map((c, i) => (
-          <polyline key={i} points={c.map((k) => pts[k].join(',')).join(' ')} fill="none" stroke="#141414" strokeWidth="3" strokeLinejoin="round" />
+          <polyline key={i} points={c.map((k) => pts[k].join(',')).join(' ')} fill="none" stroke="#111114" strokeWidth="3" strokeLinejoin="round" />
         ))}
         {Object.entries(pts).map(([k, [x, y]]) => (
-          <circle key={k} cx={x} cy={y} r="5" fill="#D5F542" stroke="#141414" strokeWidth="2" />
+          <circle key={k} cx={x} cy={y} r="5" fill="#FFF3D6" stroke="#111114" strokeWidth="2" />
         ))}
         <g className="origin-[380px_105px] transition-transform duration-300 group-hover:scale-110">
-          <rect x="335" y="60" width="90" height="90" rx="18" fill="#141414" />
-          <text x="380" y="128" textAnchor="middle" className="font-display" fontWeight="800" fontSize="58" fill="#D5F542">L</text>
+          <rect x="335" y="60" width="90" height="90" rx="18" fill="#111114" />
+          <text x="380" y="128" textAnchor="middle" className="font-display" fontWeight="800" fontSize="58" fill="#FFF3D6">L</text>
         </g>
       </svg>
     </div>
@@ -414,24 +414,24 @@ export function Mood() {
   return (
     <div className="relative h-full w-full bg-[#FFF3C4] p-5">
       <svg viewBox="0 0 480 200" className="h-full w-full" aria-hidden="true">
-        <circle cx="120" cy="105" r="70" fill="#D5F542" stroke="#141414" strokeWidth="3" />
-        <circle cx="96" cy="88" r="7" fill="#141414" />
-        <circle cx="144" cy="88" r="7" fill="#141414" />
-        <path d="M88 122 Q120 150 152 122" fill="none" stroke="#141414" strokeWidth="5" strokeLinecap="round" />
-        <rect x="230" y="40" width="200" height="50" rx="16" fill="#141414" />
-        <text x="330" y="71" textAnchor="middle" className="font-sans" fontSize="17" fill="#F5F1E8">“this made my day”</text>
-        <path d="M260 170 A 70 70 0 0 1 400 170" fill="none" stroke="#141414" strokeOpacity="0.15" strokeWidth="14" strokeLinecap="round" />
+        <circle cx="120" cy="105" r="70" fill="#FFF3D6" stroke="#111114" strokeWidth="3" />
+        <circle cx="96" cy="88" r="7" fill="#111114" />
+        <circle cx="144" cy="88" r="7" fill="#111114" />
+        <path d="M88 122 Q120 150 152 122" fill="none" stroke="#111114" strokeWidth="5" strokeLinecap="round" />
+        <rect x="230" y="40" width="200" height="50" rx="16" fill="#111114" />
+        <text x="330" y="71" textAnchor="middle" className="font-sans" fontSize="17" fill="#F7F5EF">“this made my day”</text>
+        <path d="M260 170 A 70 70 0 0 1 400 170" fill="none" stroke="#111114" strokeOpacity="0.15" strokeWidth="14" strokeLinecap="round" />
         <path d="M260 170 A 70 70 0 0 1 400 170" fill="none" stroke="url(#mood)" strokeWidth="14" strokeLinecap="round" />
         <defs>
           <linearGradient id="mood" x1="0" x2="1">
-            <stop offset="0" stopColor="#FF5B23" />
+            <stop offset="0" stopColor="#2F6BFF" />
             <stop offset="1" stopColor="#2BB24C" />
           </linearGradient>
         </defs>
         <g className="origin-[330px_170px] rotate-[20deg] transition-transform duration-500 ease-out group-hover:rotate-[55deg]">
-          <line x1="330" y1="170" x2="330" y2="115" stroke="#141414" strokeWidth="4" strokeLinecap="round" />
+          <line x1="330" y1="170" x2="330" y2="115" stroke="#111114" strokeWidth="4" strokeLinecap="round" />
         </g>
-        <circle cx="330" cy="170" r="7" fill="#141414" />
+        <circle cx="330" cy="170" r="7" fill="#111114" />
       </svg>
     </div>
   )
@@ -442,17 +442,17 @@ export function Bias() {
   return (
     <div className="relative h-full w-full bg-cobalt p-5">
       <svg viewBox="0 0 480 200" className="h-full w-full" aria-hidden="true">
-        <line x1="240" y1="40" x2="240" y2="185" stroke="#F5F1E8" strokeWidth="4" />
-        <rect x="200" y="182" width="80" height="8" rx="4" fill="#F5F1E8" />
+        <line x1="240" y1="40" x2="240" y2="185" stroke="#F7F5EF" strokeWidth="4" />
+        <rect x="200" y="182" width="80" height="8" rx="4" fill="#F7F5EF" />
         <g className="origin-[240px_40px] rotate-[-7deg] transition-transform duration-500 ease-out group-hover:rotate-[-13deg]">
-          <line x1="110" y1="40" x2="370" y2="40" stroke="#F5F1E8" strokeWidth="4" strokeLinecap="round" />
+          <line x1="110" y1="40" x2="370" y2="40" stroke="#F7F5EF" strokeWidth="4" strokeLinecap="round" />
           {[110, 370].map((x, i) => (
             <g key={x}>
-              <line x1={x} y1="40" x2={x} y2="80" stroke="#F5F1E8" strokeWidth="2" />
-              <rect x={x - 42} y="80" width="84" height="96" rx="8" fill="#F5F1E8" />
-              <rect x={x - 30} y="92" width="40" height="8" rx="2" fill={i ? '#FF5B23' : '#D5F542'} />
+              <line x1={x} y1="40" x2={x} y2="80" stroke="#F7F5EF" strokeWidth="2" />
+              <rect x={x - 42} y="80" width="84" height="96" rx="8" fill="#F7F5EF" />
+              <rect x={x - 30} y="92" width="40" height="8" rx="2" fill={i ? '#2F6BFF' : '#FFF3D6'} />
               {[110, 124, 138, 152].map((y) => (
-                <rect key={y} x={x - 30} y={y} width={y === 152 ? 36 : 60} height="5" rx="2" fill="#141414" opacity="0.25" />
+                <rect key={y} x={x - 30} y={y} width={y === 152 ? 36 : 60} height="5" rx="2" fill="#111114" opacity="0.25" />
               ))}
             </g>
           ))}
