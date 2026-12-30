@@ -20,12 +20,14 @@ export default function SkillsSection() {
   return (
     <section id="skills" className="bg-lime py-24 sm:py-32">
       <div className="wrap">
-        <p className="kicker text-ink/70">Skills</p>
+        <p className="kicker text-ink/70">
+          <span className="text-volt-ink">05</span> Skills
+        </p>
         <h2 className="mt-3 font-display text-[clamp(2.5rem,6vw,4.75rem)] font-extrabold leading-[0.95] tracking-[-0.03em]">
           The toolbox
         </h2>
         <p className="mt-4 max-w-xl text-lg text-ink/80">
-          Tap a skill with a dot to see where I used it.
+          Click any skill to see where I used it. Tools marked coursework were used in university courses and labs, not in industry work.
         </p>
 
         <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_20rem]">
@@ -35,27 +37,20 @@ export default function SkillsSection() {
                 <h3 className="font-display text-xl font-bold">{g.name}</h3>
                 <ul className="mt-4 flex flex-wrap gap-2">
                   {g.skills.map((s) => {
-                    const has = s.used.length > 0
                     const on = picked.group === g.name && picked.name === s.name
                     return (
                       <li key={s.name}>
-                        {has ? (
-                          <button
-                            type="button"
-                            aria-pressed={on}
-                            onClick={() => setPicked({ group: g.name, name: s.name })}
-                            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-ink/15 px-3 text-sm font-medium transition-[transform,background-color,color] duration-150 hover:-translate-y-0.5 ${
-                              on ? 'bg-ink text-paper' : 'bg-paper hover:bg-cream'
-                            }`}
-                          >
-                            <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${on ? 'bg-lime' : 'bg-signal'}`} />
-                            {s.name}
-                          </button>
-                        ) : (
-                          <span className="inline-flex min-h-[44px] items-center rounded-full border border-ink/15/25 px-3 text-sm text-ink/80">
-                            {s.name}
-                          </span>
-                        )}
+                        <button
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() => setPicked({ group: g.name, name: s.name })}
+                          className={`inline-flex min-h-[44px] items-center gap-2 rounded-full border border-ink/15 px-3 text-sm font-medium transition-[transform,background-color,color] duration-150 hover:-translate-y-0.5 ${
+                            on ? 'bg-ink text-paper' : 'bg-paper hover:bg-cream'
+                          }`}
+                        >
+                          {s.name}
+                          {s.course && <span className={`font-mono text-[10px] uppercase tracking-[0.1em] ${on ? 'text-paper/70' : 'text-muted'}`}>coursework</span>}
+                        </button>
                       </li>
                     )
                   })}
@@ -68,6 +63,7 @@ export default function SkillsSection() {
             <div className="rounded-3xl border border-ink/15 bg-ink p-6 text-paper on-dark">
               <p className="kicker text-lime">Where I used it</p>
               <p className="mt-3 font-display text-3xl font-extrabold">{picked.name}</p>
+              {pickedSkill?.course && <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.14em] text-paper/60">Coursework and lab experience</p>}
               <ul className="mt-5 space-y-1">
                 {pickedSkill &&
                   evidence(pickedSkill.used).map((e) => (

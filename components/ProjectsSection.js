@@ -77,34 +77,52 @@ function ProjectCard({ project, big }) {
   )
 }
 
+// Two scopes, so every count on the page agrees: "Selected work" is the six projects with full case
+// studies (the drawer counts "Case study 1 of 6"), "Full archive" is every project in lib/projects.js.
+const SELECTED = projects.filter((p) => hasCase(p.id))
+const SCOPES = [
+  { id: 'selected', label: 'Selected work', list: SELECTED },
+  { id: 'archive', label: 'Full archive', list: projects },
+]
+
 export default function ProjectsSection() {
+  const [scope, setScope] = useState('selected')
   const [filter, setFilter] = useState('all')
 
   // When another section links to a card (#p-...), make sure it is visible.
   useEffect(() => {
-    const onHash = () => window.location.hash.startsWith('#p-') && setFilter('all')
+    const onHash = () => {
+      if (!window.location.hash.startsWith('#p-')) return
+      setScope('archive')
+      setFilter('all')
+    }
     onHash()
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
 
+  const pool = SCOPES.find((x) => x.id === scope).list
   // case studies first (hardware, VLSI, ML), in case-study order, then everything else
   const rank = (p) => (hasCase(p.id) ? CASE_ORDER.indexOf(p.id) : 100)
-  const shown = projects
-    .filter((p) => filter === 'all' || p.category === filter)
-    .sort((a, b) => rank(a) - rank(b))
+  const shown = pool.filter((p) => filter === 'all' || p.category === filter).sort((a, b) => rank(a) - rank(b))
+  const cats = CATEGORIES.map((c) => ({ ...c, count: c.id === 'all' ? pool.length : pool.filter((p) => p.category === c.id).length })).filter((c) => c.count > 0)
+
+  const pill = (on) =>
+    `inline-flex min-h-[44px] items-center gap-2 rounded-full border border-ink/15 px-4 text-sm font-semibold transition-[transform,background-color,color] duration-150 hover:-translate-y-0.5 ${on ? 'bg-ink text-paper' : 'bg-paper'}`
 
   return (
     <section id="projects" className="bg-paper py-24 sm:py-32">
       <div className="wrap">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
-            <p className="kicker text-muted">Selected work</p>
+            <p className="kicker text-muted">
+              <span className="text-volt-ink">03</span> Work
+            </p>
             <h2 className="mt-3 font-display text-[clamp(2.75rem,6vw,5rem)] leading-[0.95] tracking-[-0.02em]">
               Boards, chips and models
             </h2>
             <p className="mt-4 max-w-xl text-lg text-ink/75">
-              Case studies for the hardware, VLSI and ML work first, then the apps, from hackathon weekends to semester-long builds.
+              {SELECTED.length} selected projects with full case studies. The full archive has all {projects.length}, from hackathon builds to semester-long work.
             </p>
           </div>
           <a href="https://github.com/Advk2k4" target="_blank" rel="noopener noreferrer" className="btn btn-outline">
@@ -112,24 +130,36 @@ export default function ProjectsSection() {
           </a>
         </div>
 
-        <div className="mt-10 flex flex-wrap gap-2" role="group" aria-label="Filter projects">
-          {CATEGORIES.map((c) => {
-            const count = c.id === 'all' ? projects.length : projects.filter((p) => p.category === c.id).length
-            return (
-              <button
-                key={c.id}
-                type="button"
-                aria-pressed={filter === c.id}
-                onClick={() => setFilter(c.id)}
-                className={`inline-flex min-h-[44px] items-center gap-2 rounded-full border border-ink/15 px-4 text-sm font-semibold transition-[transform,background-color,color] duration-150 hover:-translate-y-0.5 ${
-                  filter === c.id ? 'bg-ink text-paper' : 'bg-paper'
-                }`}
-              >
-                {c.label}
-                <span className={`font-mono text-xs ${filter === c.id ? 'text-paper/60' : 'text-muted'}`}>{count}</span>
-              </button>
-            )
-          })}
+        <div className="mt-10 flex flex-wrap gap-2" role="group" aria-label="Which projects">
+          {SCOPES.map((x) => (
+            <button
+              key={x.id}
+              type="button"
+              aria-pressed={scope === x.id}
+              onClick={() => {
+                setScope(x.id)
+                setFilter('all')
+              }}
+              className={pill(scope === x.id)}
+            >
+              {x.label}
+              <span className={`font-mono text-xs ${scope === x.id ? 'text-paper/60' : 'text-muted'}`}>{x.list.length}</span>
+            </button>
+          ))}
+        </div>
+        <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Filter by field">
+          {cats.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              aria-pressed={filter === c.id}
+              onClick={() => setFilter(c.id)}
+              className={`inline-flex min-h-[40px] items-center gap-2 rounded-full px-3 text-sm transition-colors ${filter === c.id ? 'bg-cream font-semibold text-ink' : 'text-ink/70 hover:text-ink'}`}
+            >
+              {c.label}
+              <span className="font-mono text-xs text-muted">{c.count}</span>
+            </button>
+          ))}
         </div>
 
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-6">

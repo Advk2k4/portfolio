@@ -3,7 +3,7 @@ import { projects } from '../lib/projects'
 import { CASE_STUDIES, CASE_ORDER } from '../lib/caseStudies'
 import { VISUALS } from './ProjectVisuals'
 
-// Case-study panel. Opens from a project card or a 3D pit-stop sign with a circle wipe that grows
+// Case-study panel. Opens from a project card with a circle wipe that grows
 // from the click, slides over the right side of the screen so the stage (and its model) stays in
 // view on the left, and has its own URL (#case-<id>) so it can be shared. Esc, the backdrop or the
 // close button close it and focus returns to whatever opened it.
@@ -11,18 +11,9 @@ import { VISUALS } from './ProjectVisuals'
 const LEAN = 'cubic-bezier(0.65, 0, 0.25, 1)'
 const byId = Object.fromEntries(projects.map((p) => [p.id, p]))
 
-// render "[CONFIRM: ...]" as a visible dashed placeholder tag
+// plain text; any bracketed note left in the data is never rendered
 function Text({ children }) {
-  const parts = String(children).split(/(\[CONFIRM:[^\]]*\])/g)
-  return parts.map((p, i) =>
-    p.startsWith('[CONFIRM') ? (
-      <span key={i} className="mx-0.5 inline rounded-md border border-dashed border-gold-ink/60 bg-gold/10 px-1.5 py-0.5 font-mono text-[12px] text-gold-ink">
-        {p}
-      </span>
-    ) : (
-      <span key={i}>{p}</span>
-    )
-  )
+  return String(children).replace(/\s*\[[^\]]*\]/g, '')
 }
 
 export default function CaseStudy() {
@@ -51,7 +42,7 @@ export default function CaseStudy() {
     if (el && el.focus) el.focus({ preventScroll: true })
   }, [])
 
-  // open from buttons / 3D signs, and from the URL
+  // open from the project cards, and from the URL
   useEffect(() => {
     const onOpen = (e) => show(e.detail.id, e.detail.x, e.detail.y)
     const fromHash = () => {
@@ -81,7 +72,7 @@ export default function CaseStudy() {
     if (panel.current) panel.current.scrollTop = 0
     const onKey = (e) => {
       if (e.key === 'Escape') {
-        e.stopPropagation() // don't also end a ride underneath
+        e.stopPropagation()
         close()
         return
       }
@@ -142,7 +133,7 @@ export default function CaseStudy() {
           <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
             {/* the relay: a small indicator that clicks on as the panel opens */}
             <span aria-hidden="true" className={`h-2 w-2 rounded-full transition-colors duration-150 ${shown ? 'bg-volt shadow-[0_0_10px_#2F6BFF]' : 'bg-ink/20'}`} />
-            Case study {String(n + 1).padStart(2, '0')} / {String(CASE_ORDER.length).padStart(2, '0')}
+            Case study {n + 1} of {CASE_ORDER.length}
           </p>
           <button
             ref={closeBtn}

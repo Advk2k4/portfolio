@@ -349,3 +349,50 @@ button {
     display: none;
   }
 }
+
+/* ---------- hero stage ---------- */
+html.plain .hero-stage {
+  display: none;
+}
+/* the engine label: a dot, a hairline leader, a readable pill (poster positions; the live scene
+   overrides left/top in px every frame) */
+.hero-label {
+  left: var(--lt-l);
+  top: var(--lt-t);
+}
+.hero-leader {
+  width: 150px;
+  transform: rotate(-76deg);
+}
+.hero-pill {
+  left: 26px;
+  top: -146px;
+  transform: translate(-50%, -100%);
+}
+@media (min-width: 768px) {
+  .hero-label {
+    left: var(--lm-l);
+    top: var(--lm-t);
+  }
+  .hero-leader {
+    width: 198px;
+    transform: rotate(-40.9deg);
+  }
+  .hero-pill {
+    left: 146px;
+    top: -130px;
+    transform: translateY(-100%);
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-label {
+    left: var(--lw-l);
+    top: var(--lw-t);
+  }
+}
+
+/* anchors land below the fixed nav pill */
+[id] {
+  scroll-margin-top: 6.5rem;
+}

@@ -1,7 +1,6 @@
 import Head from 'next/head'
 import Navigation from '../components/Navigation'
-import Journey from '../components/night/Journey'
-import PersonalSection from '../components/PersonalSection'
+import Hero from '../components/Hero'
 import AboutSection from '../components/AboutSection'
 import EchoSafeSection from '../components/EchoSafeSection'
 import ProjectsSection from '../components/ProjectsSection'
@@ -13,7 +12,7 @@ import CaseStudy from '../components/CaseStudy'
 
 const TITLE = 'Aadvik Mishra · Embedded and Computer Engineer'
 const DESCRIPTION =
-  'Embedded and computer engineer (UMass Amherst ’26): firmware, KiCad PCB design and bring-up, sensor integration and on-device ML. Worked on EchoSafe, an ear-worn sound-alert wearable for deaf and hard-of-hearing users.'
+  'Embedded and computer engineer (UMass Amherst ’26): firmware, KiCad PCB design and bring-up, sensor integration and on-device ML. Worked on EchoSafe, an ear-worn sound-alert wearable designed for deaf and hard-of-hearing users.'
 const URL = 'https://aadvik.vercel.app'
 const OG_IMAGE = `${URL}/og.png`
 
@@ -65,7 +64,7 @@ const STRUCTURED_DATA = {
       name: 'EchoSafe',
       url: 'https://github.com/Advk2k4/echosafe',
       description:
-        'An ear-worn wearable that tells deaf and hard-of-hearing people what a sound was and which way it came from, using on-device sound classification on an ESP32-S3 and directional haptic alerts. Group senior design capstone; Aadvik Mishra built the on-device sound classifier (97.6% on 1,059 labelled audio windows, about 3 ms per forward pass), the KiCad PCB designs and the firmware.',
+        'An ear-worn wearable designed to tell deaf and hard-of-hearing people what a sound was and which way it came from, using on-device sound classification on an ESP32-S3 and directional haptic alerts. Group senior design capstone; Aadvik Mishra built the on-device sound classifier (97.6% on 1,059 labelled audio windows, about 3 ms per forward pass), the KiCad PCB designs and the firmware.',
       creator: { '@id': `${URL}/#person` },
     },
     {
@@ -109,7 +108,7 @@ export default function Home() {
         <meta property="og:image" content={OG_IMAGE} />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
-        <meta property="og:image:alt" content="Aadvik Mishra, embedded and computer engineer, with a night road and its stops" />
+        <meta property="og:image:alt" content="Aadvik Mishra, embedded and computer engineer" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={TITLE} />
         <meta name="twitter:description" content={DESCRIPTION} />
@@ -130,15 +129,14 @@ export default function Home() {
       <Cursor />
       <Navigation />
       <main id="main">
-        <Journey />
+        <Hero />
+        <AboutSection />
         <div id="work">
           <EchoSafeSection />
           <ProjectsSection />
         </div>
         <ExperienceSection />
         <SkillsSection />
-        <AboutSection />
-        <PersonalSection />
         <ContactSection />
       </main>
       <CaseStudy />

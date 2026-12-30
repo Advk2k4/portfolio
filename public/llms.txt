@@ -8,18 +8,18 @@
 - GitHub: https://github.com/Advk2k4
 - Résumé (PDF): https://aadvik.vercel.app/AadvikMishra_Resume.pdf
 
-The homepage has his name and links first, then an optional 3D scroll tour of a small night world (a workbench, EchoSafe, a stadium tunnel, a garage, a cafe and project pit stops). Every stop is also plain HTML, and a "Plain view" switch turns the 3D off. An optional ride mode lets visitors ride a stylised motorcycle around the loop (keyboard or touch joystick). The hardware, VLSI and ML projects have short case studies (problem, his part, decisions, result) that open from the project cards or the pit-stop signs, each with its own link such as https://aadvik.vercel.app/#case-tinytemp. The content is in plain HTML sections below it.
+The homepage is plain HTML in this order: a hero with his name, links and one illustrative 3D scene (a stylised motorcycle on a coast road at dusk; a "Plain view" switch removes it), then About, the featured EchoSafe project, selected work (six projects with case studies) and the full project archive, experience, skills, and contact. Each case study (problem, his part, decisions, result) has its own link, such as https://aadvik.vercel.app/#case-tinytemp.
 
 Off the clock he rides a Royal Enfield Goan Classic 350 and supports Real Madrid.
 
 ## Featured project: EchoSafe
 
-- [EchoSafe](https://github.com/Advk2k4/echosafe): an ear-worn wearable that tells deaf and hard-of-hearing people what a sound was and which way it came from. A group senior design capstone at UMass Amherst (Spring 2026). Aadvik's parts were the on-device sound classifier, the KiCad PCB designs and the firmware; he is the only team member still developing it. Four MEMS microphones feed an ESP32-S3 that classifies horns, bells, sirens, gunshots and background noise on the device with a small CNN (97.6% accuracy on 1,059 labelled audio windows, about 3 ms per forward pass), uses arrival-time differences between the mics to find the direction, and buzzes the haptic motor on that side. Five custom KiCad PCBs were designed; the capstone board was fabricated, brought up and stress-tested. The idea was checked with the hard-of-hearing community on r/hardofhearing (4,000+ views, about 30 comments).
+- [EchoSafe](https://github.com/Advk2k4/echosafe): an ear-worn wearable designed to tell deaf and hard-of-hearing people what a sound was and which way it came from. A group senior design capstone at UMass Amherst (Spring 2026). Aadvik's parts were the on-device sound classifier, the KiCad PCB designs and the firmware; he is the only team member still developing it. Four MEMS microphones feed an ESP32-S3 that classifies horns, bells, sirens, gunshots and background noise on the device with a small CNN (97.6% accuracy on 1,059 labelled audio windows, about 3 ms per forward pass), uses arrival-time differences between the mics to find the direction, and buzzes the haptic motor on that side. The capstone board was fabricated, brought up and stress-tested. A Rev A redesign of five boards is designed, routed and DRC-clean but not fabricated. It has not been tested with deaf or hard-of-hearing users. The idea was checked with the hard-of-hearing community on r/hardofhearing (4,000+ views, about 30 comments).
 
 ## Other projects
 
 - [Farewise](https://advk2k4.github.io/farewise/): compares walking, cycling, transit, taxis and driving anywhere in the world with a time and estimated cost, plans multi-stop days and tracks travel spending. React, TypeScript, Vite, Leaflet, OpenStreetMap. Code: https://github.com/Advk2k4/farewise
-- [MicroVibe](https://github.com/Advk2k4/microvibe): a predictive-maintenance fault lab built from a starter kit for Hackachusetts 2026 (solo). An ESP32-S3 streams 1 kHz vibration data; a Python dashboard learns a healthy baseline and flags brake drag and rotor imbalance with an FFT speed line.
+- [MicroVibe](https://github.com/Advk2k4/microvibe): a predictive-maintenance fault lab built from a starter kit at Hackachusetts 2026, a 12-hour hackathon (solo build). Its vibration sensor is an uncalibrated speaker run backwards, and faults were applied by hand. An ESP32-S3 streams 1 kHz vibration data; a Python dashboard learns a healthy baseline and flags brake drag and rotor imbalance with an FFT speed line.
 - 3×3 mesh network-on-chip (VLSI coursework, Dec 2025): RTL through synthesis in Synopsys Design Compiler and place-and-route in Cadence Innovus, with mixed-level simulation to check deadlock-free routing.
 - Custom VLSI accumulator (ECE 558, Nov 2025): transistor-level 1-bit and 4-bit ripple-carry accumulator layouts in 45 nm CMOS in Cadence Virtuoso, checked with DRC and LVS.
 - [TinyTemp](https://github.com/Advk2k4/tiny-temp): a battery-powered thermometer on a custom KiCad PCB with an ATtiny85, TMP36 sensor and SSD1306 OLED.
@@ -32,12 +32,12 @@ Off the clock he rides a Royal Enfield Goan Classic 350 and supports Real Madrid
 
 ## Experience
 
-- Volunteer AI Software Developer, MatchingDonors (remote), Nov 2026 to present: an AI-assisted outreach tool in Python on LLM APIs, with a human approving every message.
+- Volunteer AI Software Developer, MatchingDonors (remote), Nov 2026 to present: an AI content and outreach draft engine in Python on LLM APIs, with a person approving every message.
 - Embedded Systems & Controls Engineer, UMass Mechatronics Team (ASME Student Design Competition), Jan 2025 to May 2026: C/C++ firmware for real-time motor control and sensor fusion, sensor integration over I2C, SPI and UART, PID tuning.
 - Software Engineering Intern, WealthTech, Jun 2025 to Aug 2025: Python test automation, system-level validation, SQL, Git, Agile and JIRA.
 - Undergraduate Course Assistant, UMass Amherst ECE Department, Jan 2024 to Dec 2024: mentored 80+ students in digital logic and FPGA simulation.
-- Research Assistant, Elaine Marieb Center for Nursing and Engineering Innovation, Dec 2023 to Aug 2024: Python scripting, testing and data analysis for a bioimpedance spectroscopy project.
+- Research Assistant, Elaine Marieb Center for Nursing and Engineering Innovation, Dec 2023 to Aug 2024: testing an underwater wearable system and analysing its sensor data, plus soldering and PCB validation.
 
 ## Skills
 
-Python, Java, C, C++, JavaScript, TypeScript, MATLAB, SQL, Bash; KiCad, schematic capture, PCB layout, board bring-up; ESP32-S3, ATtiny85, ARM Cortex-A9, DE1-SoC FPGA, Arduino, I2C, SPI, UART, I2S, PWM, ADC; Cadence Innovus and Virtuoso, Synopsys Design Compiler, DRC/LVS, ModelSim, Quartus Prime; TensorFlow/Keras, scikit-learn, OpenCV, MediaPipe, LLM APIs; React, Firebase, Django, Streamlit, Node.js, Git, JIRA.
+Python, Java, C, C++, JavaScript, TypeScript, MATLAB, SQL, Bash; KiCad, schematic capture, PCB layout, board bring-up; ESP32-S3, ATtiny85, ARM Cortex-A9, DE1-SoC FPGA, Arduino, I2C, SPI, UART, I2S, PWM, ADC; Cadence Innovus and Virtuoso, Synopsys Design Compiler, DRC/LVS, ModelSim, Quartus Prime (all coursework and lab experience); TensorFlow/Keras, scikit-learn, OpenCV, MediaPipe, LLM APIs; React, Firebase, Django, Streamlit, Node.js, Git, JIRA.

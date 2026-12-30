@@ -4,7 +4,7 @@ const FACTS = [
   { value: '4', label: 'MEMS mics, one per quadrant' },
   { value: '97.6%', label: 'classifier accuracy on 1,059 labelled audio windows' },
   { value: '~3 ms', label: 'forward pass on the ESP32-S3' },
-  { value: '5', label: 'custom KiCad PCBs' },
+  { value: '5', label: 'custom KiCad PCBs designed' },
 ]
 
 const PIPELINE = [
@@ -44,7 +44,7 @@ const TIMELINE = [
   {
     when: 'Fall 2026',
     title: 'Rev A: five boards',
-    body: 'Redesigned it as a 65 × 90 mm central pod plus four earpiece modules. All five are routed, DRC-clean and have fab files ready. Not fabricated yet.',
+    body: 'Redesigned it as a 65 × 90 mm central pod plus four earpiece modules. All five boards are designed, routed and DRC-clean. They have not been fabricated yet.',
   },
   {
     when: 'Oct 2026',
@@ -58,14 +58,16 @@ export default function EchoSafeSection() {
     <section id="echosafe" className="on-dark relative overflow-hidden bg-night py-24 text-paper sm:py-32">
 
       <div className="wrap relative">
-        <p className="kicker text-lime">Featured project · Group senior design capstone</p>
+        <p className="kicker text-lime">
+          <span className="text-volt-lit">02</span> Featured project · Group senior design capstone
+        </p>
 
         <h2 translate="no" className="mt-6 font-display text-[clamp(3rem,9vw,7.5rem)] font-extrabold leading-[0.9] tracking-[-0.04em]">
           EchoSafe
         </h2>
         <p className="mt-5 max-w-3xl font-display text-2xl leading-snug text-white/90 sm:text-3xl">
-          An ear-worn wearable that tells deaf and hard-of-hearing people what a sound was, and which way it
-          came from.
+          An ear-worn wearable designed to tell deaf and hard-of-hearing people what a sound was, and which
+          way it came from.
         </p>
 
         <div className="mt-14 grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-14">

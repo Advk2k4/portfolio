@@ -2,10 +2,9 @@ import { useEffect, useState } from 'react'
 import usePlainView from '../lib/usePlainView'
 
 const NAV = [
+  { id: 'about', label: 'About' },
   { id: 'work', label: 'Work' },
   { id: 'experience', label: 'Experience' },
-  { id: 'about', label: 'About' },
-  { id: 'personal', label: 'Personal' },
   { id: 'contact', label: 'Contact' },
 ]
 
