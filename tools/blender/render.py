@@ -412,9 +412,9 @@ if mode in VIEWS:
     ho.rotation_euler = aim.to_track_quat("-Z", "Y").to_euler()
 
     # cool fill from the camera side, warm rim from behind, big soft top light for the tank and seat
-    area("fill", (3.5, 6.0, 2.2), (0, 0, 0.6), 4.0, env("FILL", "60"), lin("9FB4E8"))
-    area("rim", (-3.2, -3.0, 3.0), (0, 0, 0.7), 1.5, env("RIM", "200"), lin("FFC98A"))
-    area("top", (0.3, 0.6, 3.2), (0, 0, 0.6), 3.0, env("TOP", "90"), lin("D6DEF5"))
+    area("fill", (3.5, 6.0, 2.2), (0, 0, 0.6), 4.0, env("FILL", "110"), lin("9FB4E8"))
+    area("rim", (-3.2, -3.0, 3.0), (0, 0, 0.7), 1.5, env("RIM", "70"), lin("E8DCCB"))
+    area("top", (0.3, 0.6, 3.2), (0, 0, 0.6), 3.0, env("TOP", "190"), lin("D6DEF5"))
 
     c = cam(loc, tgt, lens)
     c.data.dof.use_dof = True
