@@ -232,7 +232,7 @@ function RideHUD({ drive, near, exitBtn, speedEl, onExit, onOpen, narrow }) {
         {name ? `${name} is nearby. Press Enter to open it.` : ''}
       </div>
       <div
-        className={`absolute bottom-6 left-1/2 z-20 -translate-x-1/2 transition-[opacity,transform] duration-500 ${name ? 'opacity-100' : 'pointer-events-none translate-y-2 opacity-0'} ${narrow ? 'bottom-44' : ''}`}
+        className={`absolute left-1/2 z-20 -translate-x-1/2 transition-[opacity,transform] duration-500 ${name ? 'opacity-100' : 'pointer-events-none translate-y-2 opacity-0'} ${touch ? 'bottom-44' : 'bottom-6'}`}
         style={{ transitionTimingFunction: 'cubic-bezier(0.65, 0, 0.25, 1)' }}
       >
         <button
